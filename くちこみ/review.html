@@ -1,0 +1,556 @@
+<!-- reviews.html（完全版｜“アカウント設定”はハンバーガーメニュー時のみ表示｜1ページ=4件｜安全キーワード検索：無い列は自動除外） -->
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>口コミ一覧 | アルバイトの口コミサイト</title>
+<link rel="icon" href="images/logo.png" />
+<meta name="description" content="アルバイトの口コミサイトの口コミ一覧ページです。カテゴリ・都道府県・キーワードで検索できます。" />
+<style>
+  :root{--bg:#fafafa;--panel:#fff;--ink:#1d1d1f;--muted:#6b7280;--line:#e5e7eb;--accent:#111827;--maxw:1200px}
+  *{box-sizing:border-box;min-width:0}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;line-height:1.6;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+  a,button{transition:background .15s ease,border-color .15s ease,box-shadow .15s ease}
+  a:focus-visible,button:focus-visible{outline:2px solid #94a3b8;outline-offset:2px}
+  .muted{color:var(--muted);font-size:14px}
+
+  /* ===== ヘッダー ===== */
+  header{position:sticky;top:0;z-index:10;background:var(--panel);border-bottom:1px solid var(--line)}
+  .header-inner{
+    max-width:var(--maxw);margin:0 auto;padding:14px 16px;
+    display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;position:relative;
+  }
+  .brand{
+    padding:10px 16px;border:2px solid var(--ink);border-radius:999px;font-weight:700;letter-spacing:.02em;
+    font-size:clamp(14px,1.4vw + 10px,18px);
+  }
+
+  /* デスクトップのナビ */
+  nav#siteNav{margin-left:auto;display:flex;gap:12px;font-size:14px;flex-wrap:wrap;align-items:center}
+  nav#siteNav a{color:var(--ink);text-decoration:none;padding:6px 10px;border-radius:8px}
+  nav#siteNav a:hover{background:#f4f4f5}
+  nav#siteNav .btn{padding:8px 12px}
+
+  /* 追加：モバイル専用表示クラス（デスクトップでは非表示） */
+  .only-mobile{display:none;}
+
+  /* ハンバーガーボタン（デフォ非表示） */
+  .menu-btn{
+    display:none;appearance:none;border:1px solid var(--line);background:#fff;color:var(--ink);
+    border-radius:10px;width:44px;height:40px;cursor:pointer;
+    align-items:center;justify-content:center;flex-direction:column;gap:6px;
+  }
+  .menu-btn .bar{
+    width:22px;height:2px;background:var(--ink);display:block;border-radius:1px;
+    transition:transform .2s ease,opacity .2s ease;
+  }
+  .menu-btn[aria-expanded="true"] .bar:nth-child(1){transform:translateY(8px) rotate(45deg)}
+  .menu-btn[aria-expanded="true"] .bar:nth-child(2){opacity:0}
+  .menu-btn[aria-expanded="true"] .bar:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
+
+  /* タブレット・スマホ時はドロップダウン化 */
+  @media (max-width:980px){
+    .menu-btn{display:inline-flex}
+    .brand{order:1}
+    .menu-btn{order:2;margin-left:auto}
+    nav#siteNav{
+      order:3;position:absolute;top:100%;left:0;right:0;
+      background:var(--panel);border-bottom:1px solid var(--line);
+      display:grid;grid-auto-rows:min-content;gap:6px;
+      padding:0 16px;max-height:0;overflow:hidden;transition:max-height .25s ease;
+      margin-left:0;
+    }
+    nav#siteNav.open{padding:8px 16px 12px;max-height:calc(100vh - 60px)}
+    nav#siteNav a,nav#siteNav .btn{display:block;width:100%;text-align:left}
+    nav#siteNav .btn.secondary{text-align:center}
+    nav#siteNav .only-mobile{display:block;}
+  }
+
+  /* ===== レイアウト ===== */
+  .wrap{max-width:var(--maxw);margin:24px auto;padding:0 16px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px}
+  @media (max-width:1100px){.wrap{grid-template-columns:minmax(0,1fr) 280px}}
+  @media (max-width:980px){.wrap{grid-template-columns:1fr}}
+
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+
+  .filters{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:10px;align-items:end}
+  @media (max-width:780px){.filters{grid-template-columns:1fr 1fr;gap:8px}}
+
+  .btn{appearance:none;border:1px solid var(--ink);background:var(--accent);color:#fff;padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer}
+  .btn.secondary{background:#fff;color:var(--ink);border-color:var(--line)}
+  .btn:disabled{opacity:.6;cursor:not-allowed}
+
+  .list{display:grid;gap:12px;margin-top:12px}
+
+  /* ===== カード ===== */
+  .card-link{display:block;color:inherit;text-decoration:none;border-radius:12px}
+  .card{border:1px dashed #cfd4dc;border-radius:12px;padding:14px;background:#fcfcfd}
+  .card-link:hover .card{background:#fff;border-style:solid}
+  .head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+  .title{font-weight:700}
+  .badges{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px}
+  .badge{display:inline-block;padding:2px 8px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:#6b7280;background:#fff}
+  .row{display:flex;flex-wrap:wrap;gap:8px 10px;margin-top:8px;align-items:center}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:12px;color:#374151}
+  .chip b{font-variant-numeric:tabular-nums}
+  .chip .dot{width:8px;height:8px;border-radius:999px;background:#d1d5db;display:inline-block}
+  .snippet{margin-top:8px;color:#6b7280}
+  .meta{color:var(--muted);font-size:12px}
+
+  .pager{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:16px}
+  .side{display:grid;gap:16px}
+  .listside{margin:8px 0 0;padding-left:18px;line-height:1.8}
+
+  .toast{position:fixed;inset:auto 16px 16px auto;background:#111827;color:#fff;padding:10px 12px;border-radius:10px;opacity:0;transform:translateY(8px);transition:all .25s ease}
+  .toast.show{opacity:1;transform:none}
+</style>
+</head>
+<body>
+  <!-- ===== ヘッダー ===== -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">バイトの口コミ～</div>
+
+      <button id="menuToggle" class="menu-btn" type="button"
+        aria-expanded="false" aria-controls="siteNav" aria-label="メニュー">
+        <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+      </button>
+
+      <nav id="siteNav">
+        <a href="./index.html">ホーム</a>
+        <a href="./review.html" aria-current="page">口コミ一覧</a>
+        <a href="./about.html">サイトについて</a>
+        <a href="./terms.html">利用規約</a>
+        <a href="./privacy.html">プライバシーポリシー</a>
+        <a href="./mailform.html">お問い合わせ</a>
+        <a href="./form.html" class="account">投稿</a>
+
+        <!-- モバイル時のみ（ログイン時に有効化） -->
+        <a href="./setting.html" id="settingsLink" class="only-mobile">アカウント設定</a>
+
+        <a href="./account.html" id="accountLink" class="account">アカウント作成</a>
+        <span id="user-chip" style="display:none;padding:6px 10px;border:1px solid var(--line);border-radius:999px;font-size:14px"></span>
+        <button id="logoutBtn" class="btn secondary" type="button" style="display:none">ログアウト</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===== メイン ===== -->
+  <main class="wrap">
+    <section class="panel" aria-labelledby="h1">
+      <h1 id="h1" style="margin:0 0 12px;font-size:18px">口コミ一覧</h1>
+
+      <div class="filters" role="search">
+        <label>カテゴリ
+          <select id="fCat">
+            <option value="">すべて</option>
+            <option value="retail">小売</option>
+            <option value="food">飲食</option>
+            <option value="education">塾・教育</option>
+            <option value="logistics">物流</option>
+            <option value="other">その他</option>
+          </select>
+        </label>
+        <label>都道府県
+          <select id="fPref"></select>
+        </label>
+        <label>キーワード
+          <input id="fKw" type="search" placeholder="店名・本文など" />
+        </label>
+        <div>
+          <button class="btn" id="applyBtn">検索</button>
+          <button class="btn secondary" id="clearBtn" style="margin-left:6px">クリア</button>
+        </div>
+      </div>
+
+      <div id="result" class="list" aria-live="polite" style="min-height:80px"></div>
+
+      <div class="pager" aria-label="ページ送り">
+        <button class="btn secondary" id="prevBtn">前へ</button>
+        <span id="pageInfo" class="meta"></span>
+        <button class="btn secondary" id="nextBtn">次へ</button>
+      </div>
+    </section>
+
+    <aside class="side" aria-label="サイドバー">
+      <div class="panel">
+        <h3 style="margin:0 0 8px;font-size:16px">カテゴリ別</h3>
+        <ul id="catList" class="listside"></ul>
+      </div>
+      <div class="panel">
+        <h3 style="margin:0 0 8px;font-size:16px">都道府県別</h3>
+        <ul id="prefList" class="listside" style="columns:2;gap:12px"></ul>
+      </div>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <footer style="text-align:center;color:#6b7280;font-size:12px;margin:40px 0 24px">© 2025 バイトの口コミ（試作）</footer>
+
+  <!-- Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" crossorigin="anonymous"></script>
+  <script>
+  (async () => {
+    // ===== Supabase初期化 =====
+    const SUPABASE_URL = "https://cpxnvednnwuovkzzyvmh.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNweG52ZWRubnd1b3Zrenp5dm1oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTE1MzQ5MTksImV4cCI6MjA2NzExMDkxOX0.0-L8ggHVxQtMzEREMOqf7BOTRP2oBIJJtjE2tmnwmdk";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth:{ persistSession:true, autoRefreshToken:true, detectSessionInUrl:false } });
+    const PROJECT_REF = (new URL(SUPABASE_URL).host.split(".")[0]) || "cpxnvednnwuovkzzyvmh";
+
+    // ===== ヘッダー（ログイン表示） =====
+    const userChip = document.getElementById('user-chip');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const accountLink = document.getElementById('accountLink');
+    const settingsLink = document.getElementById('settingsLink'); // モバイル専用
+
+    const toast = document.getElementById('toast');
+    const showToast = (msg)=>{ if(!toast) return; toast.textContent=msg; toast.classList.add('show'); setTimeout(()=>toast.classList.remove('show'), 1600); };
+
+    const displayNameFrom = (user, profile) => {
+      const emailLocal = (user?.email || '').split('@')[0];
+      return (profile?.nickname || profile?.name || emailLocal || 'ゲスト');
+    };
+    function setLoggedOutUI(){
+      if(userChip) userChip.style.display='none';
+      if(logoutBtn) logoutBtn.style.display='none';
+      if(accountLink) accountLink.style.display='';
+      if(settingsLink) settingsLink.style.display='none';
+    }
+    function setLoggedInUI(name){
+      if(userChip){ userChip.textContent = `${name} 様（ログイン中）`; userChip.style.display='inline-flex'; }
+      if(logoutBtn) logoutBtn.style.display='inline-flex';
+      if(accountLink) accountLink.style.display='none';
+      if(settingsLink) settingsLink.style.display='';
+    }
+    async function showSession(){
+      const { data:{ session } } = await sb.auth.getSession();
+      if(!session){ setLoggedOutUI(); return; }
+      const user = session.user;
+      let prof = null;
+      try{
+        const { data:row } = await sb.from('profiles').select('nickname,name').eq('id', user.id).maybeSingle();
+        prof = row || null;
+      }catch(_){}
+      setLoggedInUI(displayNameFrom(user, prof));
+    }
+    await showSession();
+    sb.auth.onAuthStateChange(async()=>{ await showSession(); });
+
+    // ===== ハンバーガー =====
+    const menuBtn  = document.getElementById('menuToggle');
+    const siteNav  = document.getElementById('siteNav');
+    function closeMenu(){ if(!siteNav) return; siteNav.classList.remove('open'); if(menuBtn) menuBtn.setAttribute('aria-expanded','false'); }
+    function toggleMenu(){ if(!siteNav) return; const willOpen=!siteNav.classList.contains('open'); siteNav.classList.toggle('open', willOpen); if(menuBtn) menuBtn.setAttribute('aria-expanded', willOpen?'true':'false'); }
+    if(menuBtn){ menuBtn.addEventListener('click', (e)=>{ e.stopPropagation(); toggleMenu(); }); }
+    document.addEventListener('click', (e)=>{ if(!siteNav || !siteNav.classList.contains('open')) return; const within=siteNav.contains(e.target) || (menuBtn && menuBtn.contains(e.target)); if(!within) closeMenu(); });
+    document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') closeMenu(); });
+    window.addEventListener('resize', ()=>{ if(window.matchMedia('(min-width: 981px)').matches) closeMenu(); });
+    if(siteNav){ siteNav.addEventListener('click', (e)=>{ const t=e.target; if(t && (t.closest('a')||t.closest('button'))) closeMenu(); }); }
+
+    // ===== ログアウト =====
+    function purgeAuthStorage(){
+      try{
+        const prefixes=[`sb-${PROJECT_REF}-auth-token`, `sb-${PROJECT_REF}-auth-token.`];
+        [localStorage,sessionStorage].forEach(store=>{
+          if(!store) return;
+          for(let i=store.length-1;i>=0;i--){ const k=store.key(i); if(k && prefixes.some(p=>k.startsWith(p))) store.removeItem(k); }
+          store.removeItem('supabase.auth.token');
+        });
+        document.cookie='sb-access-token=; Max-Age=0; path=/';
+        document.cookie='sb-refresh-token=; Max-Age=0; path=/';
+      }catch(_){}
+    }
+    const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
+    const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]);
+    const logoutBtnEl = logoutBtn;
+    if(logoutBtnEl){
+      logoutBtnEl.addEventListener('click', async ()=>{
+        if(logoutBtnEl.dataset.busy==='1') return;
+        logoutBtnEl.dataset.busy='1';
+        const old=logoutBtnEl.textContent; logoutBtnEl.textContent='ログアウト中…'; logoutBtnEl.disabled=true;
+        try{
+          setLoggedOutUI();
+          try{ await Promise.race([sb.auth.signOut({scope:'local'}), sleep(500)]);}catch(_){}
+          purgeAuthStorage();
+          (async()=>{ try{ await withTimeout(sb.auth.signOut({scope:'global'}), 2500);}catch(_){}})();
+          await sleep(200); await showSession();
+        }finally{
+          logoutBtnEl.textContent=old; logoutBtnEl.disabled=false; logoutBtnEl.dataset.busy='0';
+        }
+      });
+    }
+
+    // ===== 一覧・検索 =====
+    const fCat = document.getElementById('fCat');
+    const fPref = document.getElementById('fPref');
+    const fKw = document.getElementById('fKw');
+    const result = document.getElementById('result');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const pageInfo = document.getElementById('pageInfo');
+    const catList = document.getElementById('catList');
+    const prefList = document.getElementById('prefList');
+
+    const PREFS=["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
+    fPref.innerHTML = `<option value="">すべて</option>` + PREFS.map((n,i)=>`<option value="${i+1}">${n}</option>`).join('');
+
+    const qs = new URLSearchParams(location.search);
+    if(qs.get('category')) fCat.value = qs.get('category');
+    if(qs.get('pref')) fPref.value = qs.get('pref');
+    if(qs.get('q')) fKw.value = qs.get('q');
+
+    function pushURL(page=1){
+      const p = new URLSearchParams();
+      if(fCat.value) p.set('category', fCat.value);
+      if(fPref.value) p.set('pref', fPref.value);
+      if(fKw.value.trim()) p.set('q', fKw.value.trim());
+      if(page>1) p.set('page', String(page));
+      history.replaceState(null, "", `?${p.toString()}`);
+    }
+
+    let page = parseInt(qs.get('page')||'1',10);
+
+    const PER_PAGE = 4;
+
+    const CAT_MAP = {retail:'小売',food:'飲食',education:'塾・教育',logistics:'物流',other:'その他'};
+    const mapCatLabel = (v)=> CAT_MAP[v] || v || '未設定';
+    const escapeHtml = (s)=> (s||'').toString().replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    const truncate = (s, n=120)=> (s||'').toString().length>n ? (s||'').toString().slice(0,n)+'…' : (s||'').toString();
+    const toNum = (x)=> typeof x==='number' ? x : Number(x);
+    const avg = (r)=>{
+      const xs=[toNum(r.pay_rating),toNum(r.human_relations_rating),toNum(r.time_off_rating),toNum(r.growth_rating)].filter(n=>Number.isFinite(n));
+      if(xs.length===0) return null;
+      return Math.round((xs.reduce((a,b)=>a+b,0)/xs.length)*10)/10;
+    };
+    const fmtDate = (iso)=>{ if(!iso) return ''; const d=new Date(iso); return `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`; };
+    const detailURL = (id)=> `./review_detail.html?id=${encodeURIComponent(id)}`;
+
+    // 店キー検出（同一店舗集計）
+    const detectIdCol = (r) =>
+      (r.shop_id !== undefined && r.shop_id !== null) ? 'shop_id' :
+      (r.store_id !== undefined && r.store_id !== null) ? 'store_id' :
+      (r.company_id !== undefined && r.company_id !== null) ? 'company_id' : null;
+
+    const detectNameCol = (r) =>
+      (r.store_name ?? null) ? 'store_name' :
+      (r.shop_name ?? null) ? 'shop_name' :
+      (r.company ?? null) ? 'company' :
+      (r.company_name ?? null) ? 'company_name' : null;
+
+    const toKey = (r) => {
+      const idCol = detectIdCol(r);
+      if (idCol) return { key:`${idCol}:${r[idCol]}`, col:idCol, val:r[idCol] };
+      const nameCol = detectNameCol(r);
+      const val = nameCol ? (r[nameCol] || '').trim() : '';
+      if (nameCol && val) return { key:`${nameCol}:${val}`, col:nameCol, val };
+      return null;
+    };
+
+    // ====== 安全キーワード検索ユーティリティ ======
+    const SEARCHABLE_COLS_BASE = ['store_name','company_name','company','shop_name','job_role','body'];
+    const sanitizeKwForOr = (s)=> (s||'').replace(/[,]/g,' '); // or句を壊すカンマを除去
+    const buildOrExpr = (cols, kw) => cols.map(c => `${c}.ilike.%${kw}%`).join(',');
+    const extractMissingCol = (msg)=>{
+      if(!msg) return null;
+      // 例: "column reviews.company does not exist" / 'column "reviews"."company" does not exist'
+      const m = msg.match(/reviews\.("?)([a-zA-Z0-9_]+)\1/);
+      return m ? m[2] : null;
+    };
+
+    async function runSearchQuery(pageArg, kwRaw){
+      const kw = sanitizeKwForOr(kwRaw);
+      let cols = SEARCHABLE_COLS_BASE.slice(); // 候補
+      let lastError = null;
+      for(let attempt=0; attempt<SEARCHABLE_COLS_BASE.length+1; attempt++){
+        // ベースクエリを毎回組み立て
+        let q = sb.from('reviews').select('*', { count:'exact' }).eq('published', true);
+        if(fCat.value) q = q.eq('category', fCat.value);
+        if(fPref.value) q = q.eq('prefecture_code', Number(fPref.value));
+        if(kw && cols.length>0){
+          q = q.or(buildOrExpr(cols, kw));
+        }
+        q = q.order('created_at', { ascending:false })
+             .range((pageArg-1)*PER_PAGE, pageArg*PER_PAGE - 1);
+
+        const { data, count, error } = await q;
+        if(!error) return { data, count, error:null, dropped: SEARCHABLE_COLS_BASE.filter(c=>!cols.includes(c)) };
+        lastError = error;
+
+        // 列が無いエラーなら該当列を除外して再試行
+        const miss = extractMissingCol(error.message||'');
+        if(miss && cols.includes(miss)){
+          cols = cols.filter(c=>c!==miss);
+          // 次ループで再試行
+          continue;
+        }else{
+          // それ以外のエラーは即返す
+          return { data:null, count:0, error, dropped: SEARCHABLE_COLS_BASE.filter(c=>!cols.includes(c)) };
+        }
+      }
+      // すべて除外されてもダメだった場合
+      return { data:null, count:0, error:lastError||new Error('検索に失敗しました'), dropped: SEARCHABLE_COLS_BASE };
+    }
+
+    async function load(pageArg=1){
+      page = Math.max(1, pageArg);
+      pushURL(page);
+      result.innerHTML = '<div class="meta">読み込み中…</div>';
+
+      const kw = fKw.value.trim();
+
+      // 実クエリ実行（安全リトライ）
+      const { data, count, error, dropped } = await runSearchQuery(page, kw);
+
+      if(error){
+        result.innerHTML = `<div class="meta" style="color:#ef4444">エラー: ${escapeHtml(error.message||String(error))}</div>`;
+        pageInfo.textContent = '';
+        return;
+      }
+
+      // 使えない列があった場合は一度だけトーストで知らせる（静かに無視）
+      if(kw && dropped && dropped.length>0){
+        console.info('検索から除外された列:', dropped);
+        showToast(`一部の列が見つからないため除外して検索しました`);
+      }
+
+      if (!data || data.length === 0) {
+        result.innerHTML = `<div class="meta">該当する口コミはありません。</div>`;
+        pageInfo.textContent = `0 / 0（全0件）`;
+        prevBtn.disabled = true; nextBtn.disabled = true;
+        return;
+      }
+
+      // 同一店舗キー（ページ内ユニーク）を集計
+      const uniqKeyMap = new Map();
+      for (const r of data) {
+        const k = toKey(r);
+        if (k && !uniqKeyMap.has(k.key)) uniqKeyMap.set(k.key, k);
+      }
+
+      // 店舗ごとの件数・平均★、レビューごとの質問数
+      const statsMap = new Map();   // key -> {count, avg}
+      const qCountMap = new Map();  // review_id -> count
+
+      await Promise.all([
+        // 店舗集計
+        ...[...uniqKeyMap.values()].map(async ({ col, val, key }) => {
+          try {
+            const cntRes = await sb.from('reviews').select('id', { count:'exact', head:true })
+                           .eq(col, val).eq('published', true);
+            const count = cntRes.count ?? null;
+
+            const { data: avgRow } = await sb.from('reviews')
+              .select('avg_rating:avg(rating)')
+              .eq(col, val)
+              .eq('published', true)
+              .limit(1)
+              .maybeSingle();
+
+            statsMap.set(key, { count, avg: avgRow?.avg_rating ?? null });
+          } catch {
+            statsMap.set(key, { count:null, avg:null });
+          }
+        }),
+
+        // 質問数
+        ...data.map(async (r) => {
+          const id = r.id ?? r.review_id;
+          if (!id) return;
+          try{
+            const { count:qc } = await sb.from('review_questions').select('id', { count:'exact', head:true })
+              .eq('review_id', id).eq('is_published', true);
+            qCountMap.set(id, qc ?? 0);
+          }catch{
+            qCountMap.set(id, 0);
+          }
+        })
+      ]);
+
+      // 描画
+      result.innerHTML = data.map(r=>{
+        const id = r.id ?? r.review_id;
+        const name = r.store_name ?? r.shop_name ?? r.company ?? r.company_name ?? '（店名未入力）';
+        const prefName = r.prefecture ?? r.pref ?? r.region ?? (PREFS[(r.prefecture_code||1)-1] || '');
+        const jobRole = r.job_role || r.role || '職種不明';
+        const category = mapCatLabel(r.category);
+        const a = avg(r);
+        const payR    = toNum(r.pay_rating);
+        const humanR  = toNum(r.human_relations_rating);
+        const offR    = toNum(r.time_off_rating);
+        const growthR = toNum(r.growth_rating);
+        const wage = Number(r.hourly_wage);
+        const wageTxt = Number.isFinite(wage) ? `${wage.toLocaleString('ja-JP')}円/時` : '';
+
+        const k = toKey(r);
+        const st = k ? (statsMap.get(k.key) || {}) : {};
+        const storeAvgTxt = (typeof st.avg === 'number' && isFinite(st.avg)) ? `店舗平均★${Number(st.avg).toFixed(1)}` : '';
+        const storeCntTxt = (typeof st.count === 'number' && st.count >= 0) ? `${st.count}件` : '';
+
+        const questions = qCountMap.get(id) ?? 0;
+        const snippet = (r.body ?? r.content ?? r.review_text ?? '').toString();
+
+        return `
+          <a class="card-link" href="${detailURL(id)}" aria-label="${escapeHtml(name)}の詳細へ">
+            <article class="card">
+              <div class="head">
+                <strong class="title">${escapeHtml(name)}</strong>
+                <span class="meta">${fmtDate(r.created_at || r.inserted_at)}</span>
+              </div>
+
+              <div class="badges">
+                ${prefName ? `<span class="badge">${escapeHtml(prefName)}</span>` : ''}
+                ${jobRole ? `<span class="badge">${escapeHtml(jobRole)}</span>` : ''}
+                ${category ? `<span class="badge">${escapeHtml(category)}</span>` : ''}
+                ${storeCntTxt ? `<span class="badge" title="この店舗の公開口コミ数">${escapeHtml(storeCntTxt)}</span>` : ''}
+                ${storeAvgTxt ? `<span class="badge" title="この店舗の平均評価">${escapeHtml(storeAvgTxt)}</span>` : ''}
+                ${wageTxt ? `<span class="badge" title="時給（投稿情報）">時給 ${escapeHtml(wageTxt)}</span>` : ''}
+                <span class="badge" title="この口コミへの質問数">Q: ${questions}</span>
+              </div>
+
+              <div class="row" aria-label="評価内訳">
+                ${a!=null ? `<span class="chip"><span class="dot"></span>平均 <b>${a.toFixed(1)}</b></span>` : `<span class="chip"><span class="dot"></span>平均 <b>-</b></span>`}
+                ${Number.isFinite(payR)    ? `<span class="chip">賃金 <b>${payR.toFixed(1)}</b></span>` : ''}
+                ${Number.isFinite(humanR)  ? `<span class="chip">人間関係 <b>${humanR.toFixed(1)}</b></span>` : ''}
+                ${Number.isFinite(offR)    ? `<span class="chip">休暇 <b>${offR.toFixed(1)}</b></span>` : ''}
+                ${Number.isFinite(growthR) ? `<span class="chip">成長 <b>${growthR.toFixed(1)}</b></span>` : ''}
+              </div>
+
+              <div class="snippet">${escapeHtml(truncate(snippet, 200))}</div>
+            </article>
+          </a>
+        `;
+      }).join('');
+
+      const total = count || 0;
+      const maxPage = Math.max(1, Math.ceil(total / PER_PAGE));
+      pageInfo.textContent = `${page} / ${maxPage}（全${total}件・1ページ${PER_PAGE}件）`;
+      prevBtn.disabled = page<=1;
+      nextBtn.disabled = page>=maxPage;
+    }
+
+    async function loadSideLists(){
+      const { data:cats } = await sb.from('v_category_counts').select('*');
+      const catItems = (cats||[]).map(c=>`<li><a href="./review.html?category=${encodeURIComponent(c.category)}">${mapCatLabel(c.category)}（${c.cnt}）</a></li>`).join('');
+      document.getElementById('catList').innerHTML = catItems || '<li class="muted">データなし</li>';
+
+      const { data:prefs } = await sb.from('v_pref_counts').select('*');
+      const items = (prefs||[]).sort((a,b)=> (a.prefecture_code||0)-(b.prefecture_code||0)).map(p=>{
+        const name = PREFS[(p.prefecture_code||1)-1] || p.prefecture_code;
+        return `<li><a href="./review.html?pref=${p.prefecture_code}">${name}（${p.cnt}）</a></li>`;
+      }).join('');
+      document.getElementById('prefList').innerHTML = items || '<li class="muted">データなし</li>';
+    }
+
+    // イベント
+    document.getElementById('applyBtn').addEventListener('click', ()=> load(1));
+    document.getElementById('clearBtn').addEventListener('click', ()=>{ fCat.value=''; fPref.value=''; fKw.value=''; load(1); });
+    document.getElementById('prevBtn').addEventListener('click', ()=> load(page-1));
+    document.getElementById('nextBtn').addEventListener('click', ()=> load(page+1));
+
+    await Promise.all([loadSideLists(), load(page)]);
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,568 @@
+<!-- form.html（ハンバーガー対応・動的サイドバー版｜地図ピン刺し＋スクショ風ズーム＆検索バー 完全版｜座標表示なし＆青地図Fix） -->
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>口コミを投稿 | アルバイトの口コミサイト</title>
+  <link rel="icon" href="images/logo.png" />
+  <style>
+    :root { --bg:#fafafa; --panel:#fff; --ink:#1d1d1f; --muted:#6b7280; --line:#e5e7eb; --accent:#111827; --maxw:1200px; }
+    *{box-sizing:border-box;min-width:0} html,body{height:100%}
+    body{ margin:0;background:var(--bg);color:var(--ink);
+      font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+      line-height:1.6; text-rendering:optimizeLegibility; -webkit-font-smoothing:antialiased; }
+    a,button{ transition:background .15s ease, border-color .15s ease, box-shadow .15s ease; }
+    a:focus-visible,button:focus-visible{ outline:2px solid #94a3b8; outline-offset:2px; }
+
+    header{ position:sticky; top:0; z-index:10; background:var(--panel); border-bottom:1px solid var(--line); }
+    .header-inner{ max-width:var(--maxw); margin:0 auto; padding:14px 16px; position:relative; display:flex; align-items:center; gap:12px 16px; flex-wrap:wrap; }
+    .brand{ padding:10px 16px; border:2px solid var(--ink); border-radius:999px; font-weight:700; letter-spacing:.02em; font-size:clamp(14px,1.4vw + 10px,18px); }
+    nav#siteNav{ margin-left:auto; display:flex; gap:12px; font-size:14px; flex-wrap:wrap; align-items:center; }
+    nav#siteNav a{ color:var(--ink); text-decoration:none; padding:6px 10px; border-radius:8px; }
+    nav#siteNav a:hover{ background:#f4f4f5; }
+    nav#siteNav .btn{ padding:8px 12px; }
+    .btn{appearance:none;border:1px solid var(--ink);background:var(--accent);color:#fff;padding:12px 16px;border-radius:10px;cursor:pointer;font-weight:700;text-align:center}
+    .btn.secondary{background:#fff;color:var(--ink);border-color:var(--line)}
+    .btn.small{padding:8px 10px;font-size:13px;border-radius:8px}
+    .btn:disabled{opacity:.6;cursor:not-allowed}
+    .only-mobile{ display:none; }
+    .menu-btn{ display:none; appearance:none; border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:10px; width:44px; height:40px; cursor:pointer; align-items:center; justify-content:center; flex-direction:column; gap:6px; }
+    .menu-btn .bar{ width:22px; height:2px; background:var(--ink); display:block; border-radius:1px; transition:transform .2s ease, opacity .2s ease; }
+    .menu-btn[aria-expanded="true"] .bar:nth-child(1){ transform:translateY(8px) rotate(45deg); }
+    .menu-btn[aria-expanded="true"] .bar:nth-child(2){ opacity:0; }
+    .menu-btn[aria-expanded="true"] .bar:nth-child(3){ transform:translateY(-8px) rotate(-45deg); }
+
+    @media (max-width:980px){
+      .menu-btn{ display:inline-flex; }
+      .brand{ order:1; }
+      .menu-btn{ order:2; margin-left:auto; }
+      nav#siteNav{
+        order:3; position:absolute; top:100%; left:0; right:0;
+        background:var(--panel); border-bottom:1px solid var(--line);
+        display:grid; grid-auto-rows:min-content; gap:6px;
+        padding:0 16px; max-height:0; overflow:hidden; transition:max-height .25s ease;
+        margin-left:0;
+      }
+      nav#siteNav.open{ padding:8px 16px 12px; max-height:calc(100vh - 60px); }
+      nav#siteNav a, nav#siteNav .btn{ display:block; width:100%; text-align:left; }
+      nav#siteNav .btn.secondary{ text-align:center; }
+      nav#siteNav .only-mobile{ display:block; }
+    }
+
+    .wrap{ max-width:1200px;margin:24px auto;padding:0 16px; display:grid;grid-template-columns:1fr 320px;gap:24px }
+    .form-panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+    .form-panel h1{margin:0 0 6px;font-size:20px}
+    .desc{margin:0 0 18px;color:var(--muted);font-size:14px}
+    form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .full{grid-column:1/-1}
+    label{display:block;font-size:13px;margin-bottom:6px;color:#374151}
+    input[type=text], select, textarea, input[type=number]{ width:100%;padding:12px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:16px }
+    textarea{min-height:120px;resize:vertical}
+    .ratings{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+    .note{font-size:12px;color:var(--muted)}
+    .side{display:grid;gap:16px}
+    .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+    .ad{height:260px;display:grid;place-items:center;border:2px dashed #cbd5e1;font-size:28px;color:#94a3b8}
+    .list{margin:8px 0 0;padding-left:18px;line-height:1.8}
+    .alert{display:none;margin:0 0 16px;padding:12px 14px;border:1px solid #fed7aa;border-radius:10px;background:#fff7ed;color:#9a3412;font-size:14px}
+    .alert a{color:#9a3412;text-decoration:underline}
+    .toast{position:fixed;inset:auto 16px 16px auto;background:#111827;color:#fff;padding:10px 12px;border-radius:10px;opacity:0;transform:translateY(8px);transition:all .25s ease}
+    .toast.show{opacity:1;transform:none}
+    @media (max-width:980px){.wrap{grid-template-columns:1fr}.ad{height:220px}}
+    @media (max-width:720px){form{grid-template-columns:1fr}.ratings{grid-template-columns:repeat(2,1fr)}.ad{height:200px}}
+    @media (max-width:480px){.form-panel{padding:16px}.form-panel h1{font-size:18px}.desc{font-size:13px}.ratings{grid-template-columns:1fr}.ad{height:160px}}
+
+    /* === 地図（スクショ風UI） === */
+    .map-box{ border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#fff; }
+    .map-head{
+      display:flex; gap:8px; align-items:center; padding:8px;
+      border-bottom:1px solid var(--line); flex-wrap:wrap;
+    }
+    .map-head .ico-btn{
+      width:40px; height:40px; display:grid; place-items:center;
+      border:1px solid var(--line); border-radius:10px; background:#fff;
+      font-size:18px; line-height:1; cursor:pointer;
+    }
+    .map-head .ico-btn:active{ transform:translateY(1px) }
+    .map-head input{
+      flex:1 1 420px; height:40px; padding:0 14px;
+      border:1px solid var(--line); border-radius:999px; font-size:15px;
+    }
+    .map-head .search-btn{
+      height:40px; padding:0 18px; border-radius:999px;
+      border:1px solid var(--ink); background:var(--accent); color:#fff; font-weight:700;
+    }
+    .map-canvas{ height:300px; position:relative; }
+    #pickMap{ position:absolute; inset:0; }
+    .map-hint{
+      position:absolute; left:8px; bottom:8px; background:rgba(255,255,255,.92);
+      border:1px solid var(--line); border-radius:8px; padding:4px 8px; font-size:12px; color:#334155;
+    }
+  </style>
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="brand">バイトの口コミ～</div>
+    <button id="menuToggle" class="menu-btn" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="メニュー">
+      <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+    </button>
+    <nav id="siteNav">
+      <a href="./index.html">ホーム</a>
+      <a href="./review.html">口コミ一覧</a>
+      <a href="./about.html">サイトについて</a>
+      <a href="./terms.html">利用規約</a>
+      <a href="./privacy.html">プライバシーポリシー</a>
+      <a href="./mailform.html">お問い合わせ</a>
+      <a href="./form.html" aria-current="page">投稿</a>
+      <a href="./setting.html" id="settingsLink" class="only-mobile">アカウント設定</a>
+      <a href="./account.html" id="accountLink" class="account">アカウント作成</a>
+      <span id="user-chip" style="display:none; padding:6px 10px; border:1px solid var(--line); border-radius:999px; font-size:14px;"></span>
+      <button id="logoutBtn" class="btn secondary small" type="button" style="display:none;">ログアウト</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="form-panel">
+    <h1>口コミを投稿</h1>
+    <p class="desc">必須項目を入力して「投稿する」を押してください。評価は1（低い）〜5（高い）。</p>
+
+    <div id="loginAlert" class="alert">投稿にはログインが必要です。<a href="./account.html">ログイン / 新規登録</a> してください。</div>
+
+    <form id="reviewForm">
+      <div class="full">
+        <label for="workplace">アルバイト先名 *</label>
+        <input id="workplace" name="workplace" type="text" required>
+      </div>
+
+      <div>
+        <label for="category">カテゴリ *</label>
+        <select id="category" name="category" required>
+          <option value="">選択してください</option>
+          <option>小売</option><option>飲食</option><option>塾・教育</option><option>物流</option><option>その他</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="role">職種 *</label>
+        <input id="role" name="role" type="text" placeholder="レジ／ホール／キッチン／個別指導 など" required>
+      </div>
+
+      <div>
+        <label for="pref">都道府県 *</label>
+        <select id="pref" name="pref" required>
+          <option value="">選択してください</option>
+          <option>北海道</option><option>青森県</option><option>岩手県</option><option>宮城県</option><option>秋田県</option><option>山形県</option><option>福島県</option><option>茨城県</option><option>栃木県</option><option>群馬県</option><option>埼玉県</option><option>千葉県</option><option>東京都</option><option>神奈川県</option><option>新潟県</option><option>富山県</option><option>石川県</option><option>福井県</option><option>山梨県</option><option>長野県</option><option>岐阜県</option><option>静岡県</option><option>愛知県</option><option>三重県</option><option>滋賀県</option><option>京都府</option><option>大阪府</option><option>兵庫県</option><option>奈良県</option><option>和歌山県</option><option>鳥取県</option><option>島根県</option><option>岡山県</option><option>広島県</option><option>山口県</option><option>徳島県</option><option>香川県</option><option>愛媛県</option><option>高知県</option><option>福岡県</option><option>佐賀県</option><option>長崎県</option><option>熊本県</option><option>大分県</option><option>宮崎県</option><option>鹿児島県</option><option>沖縄県</option>
+        </select>
+      </div>
+
+      <div class="full ratings">
+        <div>
+          <label for="pay_rating">給与評価 *</label>
+          <input id="pay_rating" name="pay_rating" type="number" min="1" max="5" step="1" required>
+          <div class="note">1〜5</div>
+        </div>
+        <div>
+          <label for="human_rating">人間関係 *</label>
+          <input id="human_rating" name="human_rating" type="number" min="1" max="5" step="1" required>
+          <div class="note">1〜5</div>
+        </div>
+        <div>
+          <label for="rest_rating">休みやすさ *</label>
+          <input id="rest_rating" name="rest_rating" type="number" min="1" max="5" step="1" required>
+          <div class="note">1〜5</div>
+        </div>
+        <div>
+          <label for="growth_rating">成長環境 *</label>
+          <input id="growth_rating" name="growth_rating" type="number" min="1" max="5" step="1" required>
+          <div class="note">1〜5</div>
+        </div>
+      </div>
+
+      <div class="full">
+        <label for="comment">コメント *</label>
+        <textarea id="comment" name="comment" maxlength="2000" required placeholder="よかった点／大変だった点など"></textarea>
+      </div>
+
+      <div>
+        <label for="place">勤務地（任意）</label>
+        <input id="place" name="place" type="text" placeholder="市区町村・最寄駅など">
+      </div>
+
+      <!-- === 地図で位置を指定（任意） === -->
+      <div class="full">
+        <label>地図で位置を指定（任意）</label>
+        <div class="map-box">
+          <div class="map-head">
+            <button type="button" class="ico-btn" id="btnZoomIn" aria-label="拡大">＋</button>
+            <button type="button" class="ico-btn" id="btnZoomOut" aria-label="縮小">－</button>
+            <input id="geoKw" type="text" placeholder="店名・住所で検索（例：渋谷 スタバ）" />
+            <button type="button" class="search-btn" id="geoSearchBtn">検索</button>
+          </div>
+          <div class="map-canvas">
+            <div id="pickMap" aria-label="位置指定地図"></div>
+            <div class="map-hint">地図クリックでピン設置／ドラッグで微調整</div>
+          </div>
+        </div>
+        <!-- 隠し入力（DB保存用） -->
+        <input type="hidden" id="latitude"  name="latitude" />
+        <input type="hidden" id="longitude" name="longitude" />
+        <input type="hidden" id="place_name" name="place_name" />
+        <input type="hidden" id="address"    name="address" />
+      </div>
+
+      <div class="full" style="display:flex; gap:10px; margin-top:8px">
+        <button id="submitBtn" class="btn" type="submit">投稿する</button>
+        <a class="btn secondary" href="./review.html">一覧を見る</a>
+      </div>
+    </form>
+  </section>
+
+  <aside class="side">
+    <div class="panel ad">広告</div>
+
+    <div class="panel">
+      <h3 style="margin:0 0 8px;font-size:16px">都道府県</h3>
+      <ul id="prefList" class="list" style="columns:2;gap:12px"></ul>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin:0 0 8px;font-size:16px">カテゴリ</h3>
+      <ul id="catList" class="list"></ul>
+    </div>
+  </aside>
+</main>
+
+<div class="toast" id="toast">投稿しました。一覧へ移動します…</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" crossorigin="anonymous"></script>
+<script>
+(async () => {
+  const SUPABASE_URL = "https://cpxnvednnwuovkzzyvmh.supabase.co";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNweG52ZWRubnd1b3Zrenp5dm1oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTE1MzQ5MTksImV4cCI6MjA2NzExMDkxOX0.0-L8ggHVxQtMzEREMOqf7BOTRP2oBIJJtjE2tmnwmdk";
+  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+  });
+  const PROJECT_REF = (new URL(SUPABASE_URL).host.split(".")[0]) || "cpxnvednnwuovkzzyvmh";
+
+  // ==== ヘッダー周り ====
+  const userChip = document.getElementById('user-chip');
+  const logoutBtn = document.getElementById('logoutBtn');
+  const accountLink = document.getElementById('accountLink');
+  const settingsLink = document.getElementById('settingsLink');
+  const form = document.getElementById('reviewForm');
+  const submitBtn = document.getElementById('submitBtn');
+  const loginAlert = document.getElementById('loginAlert');
+  const toast = document.getElementById('toast');
+
+  const menuBtn  = document.getElementById('menuToggle');
+  const siteNav  = document.getElementById('siteNav');
+  function closeMenu(){ if (!siteNav) return; siteNav.classList.remove('open'); if (menuBtn) menuBtn.setAttribute('aria-expanded','false'); }
+  function toggleMenu(){ if (!siteNav) return; const willOpen = !siteNav.classList.contains('open'); siteNav.classList.toggle('open', willOpen); if (menuBtn) menuBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false'); }
+  menuBtn?.addEventListener('click', (e)=>{ e.stopPropagation(); toggleMenu(); });
+  document.addEventListener('click', (e)=>{ if (siteNav?.classList.contains('open')) { const within = siteNav.contains(e.target) || menuBtn.contains(e.target); if(!within) closeMenu(); }});
+  document.addEventListener('keydown', (e)=>{ if (e.key === 'Escape') closeMenu(); });
+  window.addEventListener('resize', ()=>{ if (window.matchMedia('(min-width: 981px)').matches) closeMenu(); });
+  siteNav?.addEventListener('click', (e)=>{ const t=e.target; if (t && (t.closest('a')||t.closest('button'))) closeMenu(); });
+
+  const displayNameFrom = (user, profile) => (profile?.nickname || profile?.name || (user?.email||'').split('@')[0] || 'ゲスト');
+  function setLoggedOutUI(){ userChip.style.display='none'; logoutBtn.style.display='none'; accountLink.style.display=''; settingsLink.style.display='none'; updateFormAccess(false); }
+  function setLoggedInUI(name){ userChip.textContent=`${name} 様（ログイン中）`; userChip.style.display='inline-flex'; logoutBtn.style.display='inline-flex'; accountLink.style.display='none'; settingsLink.style.display=''; updateFormAccess(true); }
+  function updateFormAccess(isLoggedIn){ submitBtn.disabled = false; loginAlert.style.display = isLoggedIn ? 'none' : 'block'; }
+  async function showSession(){
+    const { data:{ session } } = await supabaseClient.auth.getSession();
+    if(!session){ setLoggedOutUI(); return; }
+    const user = session.user;
+    let prof=null; try{ const { data:row } = await supabaseClient.from('profiles').select('nickname,name').eq('id', user.id).maybeSingle(); prof=row||null; }catch(_){}
+    setLoggedInUI(displayNameFrom(user, prof));
+  }
+  await showSession();
+  supabaseClient.auth.onAuthStateChange(async()=>{ await showSession(); });
+
+  function purgeAuthStorage(){
+    try{
+      const prefixes=[`sb-${PROJECT_REF}-auth-token`, `sb-${PROJECT_REF}-auth-token.`];
+      [localStorage,sessionStorage].forEach(store=>{
+        if(!store) return;
+        for(let i=store.length-1;i>=0;i--){ const k=store.key(i); if(k && prefixes.some(p=>k.startsWith(p))) store.removeItem(k); }
+        store.removeItem('supabase.auth.token');
+      });
+      document.cookie='sb-access-token=; Max-Age=0; path=/';
+      document.cookie='sb-refresh-token=; Max-Age=0; path=/';
+    }catch(_){}
+  }
+  const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
+  const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]);
+  logoutBtn?.addEventListener('click', async ()=>{
+    if(logoutBtn.dataset.busy==='1') return;
+    logoutBtn.dataset.busy='1';
+    const old=logoutBtn.textContent; logoutBtn.textContent='ログアウト中…'; logoutBtn.disabled=true;
+    try{
+      setLoggedOutUI();
+      try{ await Promise.race([supabaseClient.auth.signOut({scope:'local'}), sleep(500)]);}catch(_){}
+      purgeAuthStorage();
+      (async()=>{ try{ await withTimeout(supabaseClient.auth.signOut({scope:'global'}), 2500);}catch(_){}})();
+      await sleep(200); await showSession();
+      if(toast){ toast.textContent='ログアウトしました'; toast.classList.add('show'); setTimeout(()=>toast.classList.remove('show'),1200); }
+    }finally{
+      logoutBtn.textContent=old; logoutBtn.disabled=false; logoutBtn.dataset.busy='0';
+    }
+  });
+
+  // ===== 右カラム（動的） =====
+  const PREFS = ["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
+  const CAT_LABEL = { retail:'小売', food:'飲食', education:'塾・教育', logistics:'物流', other:'その他' };
+  const escapeHtml = (s)=> (s??'').toString().replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+
+  async function loadSideLists(){
+    try{
+      const { data:prefs } = await supabaseClient.from('v_pref_counts').select('*');
+      const prefList = document.getElementById('prefList');
+      const html = (prefs||[])
+        .sort((a,b)=>(a.prefecture_code||0)-(b.prefecture_code||0))
+        .map(p=>{
+          const name = PREFS[(p.prefecture_code||1)-1] || String(p.prefecture_code||'');
+          return `<li><a href="./review.html?pref=${encodeURIComponent(p.prefecture_code)}">${escapeHtml(name)}（${p.cnt}）</a></li>`;
+        }).join('');
+      prefList.innerHTML = html || '<li class="muted">データなし</li>';
+    }catch{ document.getElementById('prefList').innerHTML = '<li class="muted">読み込み失敗</li>'; }
+
+    try{
+      const { data:cats } = await supabaseClient.from('v_category_counts').select('*');
+      const catList = document.getElementById('catList');
+      catList.innerHTML = (cats||[]).map(c=> `<li><a href="./review.html?category=${encodeURIComponent(c.category)}">${escapeHtml(CAT_LABEL[c.category] || c.category)}（${c.cnt}）</a></li>`).join('')
+        || '<li class="muted">データなし</li>';
+    }catch{ document.getElementById('catList').innerHTML = '<li class="muted">読み込み失敗</li>'; }
+  }
+
+  // ===== 地図（ピン刺し＋スクショ風UI｜座標非表示＆青地図Fix） =====
+  const defaultCenter = [35.681236, 139.767125]; // 東京駅
+  const map = L.map('pickMap', { zoomControl:false, attributionControl:true });
+  const tile = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom:19, attribution:'&copy; OpenStreetMap contributors'
+  }).addTo(map);
+  const setTokyo = () => map.setView(defaultCenter, 14);
+  setTokyo();
+  requestAnimationFrame(()=> map.invalidateSize(true));
+  const isNearZero = (c)=> Math.abs(c.lat) < 0.01 && Math.abs(c.lng) < 0.01;
+  tile.on('load', ()=>{
+    const c = map.getCenter();
+    if (isNearZero(c)) setTokyo();
+  });
+  setTimeout(()=>{
+    const c = map.getCenter();
+    if (isNearZero(c)) { map.invalidateSize(); setTokyo(); }
+  }, 400);
+
+  // ズームボタン
+  document.getElementById('btnZoomIn').addEventListener('click', ()=> map.zoomIn());
+  document.getElementById('btnZoomOut').addEventListener('click', ()=> map.zoomOut());
+
+  // ピンと隠し入力
+  let mainPin=null;
+  const latEl  = document.getElementById('latitude');
+  const lngEl  = document.getElementById('longitude');
+  const nameEl = document.getElementById('place_name');
+  const addrEl = document.getElementById('address');
+
+  function setHidden(lat,lng,name,addr){
+    latEl.value = String(lat);
+    lngEl.value = String(lng);
+    if(name!=null) nameEl.value = name;
+    if(addr!=null) addrEl.value = addr;
+  }
+
+  function makePopupHtml(name, addr){
+    const nm = name ? `<div><b>${escapeHtml(name)}</b></div>` : '';
+    const ad = addr ? `<div style="font-size:12px;color:#475569">${escapeHtml(addr)}</div>` : '';
+    return nm || ad || '<div>地点を選択</div>';
+  }
+
+  async function reverseGeocode(lat,lon){
+    try{
+      const url=`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&addressdetails=1`;
+      const res=await fetch(url,{headers:{'accept':'application/json'}});
+      if(!res.ok) throw new Error('reverse failed');
+      return await res.json();
+    }catch{ return null; }
+  }
+
+  function placePin(lat,lng,name=null,addr=null){
+    if(!mainPin){
+      mainPin = L.marker([lat,lng], { draggable:true }).addTo(map);
+      mainPin.on('dragend', async ()=>{
+        const p = mainPin.getLatLng();
+        setHidden(p.lat, p.lng, null, null);
+        const rev = await reverseGeocode(p.lat, p.lng);
+        mainPin.bindPopup(makePopupHtml(rev?.name||null, rev?.display_name||null)).openPopup();
+        if(!addrEl.value && rev?.display_name) addrEl.value = rev.display_name;
+      });
+    }else{
+      mainPin.setLatLng([lat,lng]);
+    }
+    setHidden(lat,lng,name,addr);
+    mainPin.bindPopup(makePopupHtml(name,addr)).openPopup();
+    map.panTo([lat,lng]);
+  }
+
+  async function searchPlace(q){
+    if(!q) return;
+    const b=map.getBounds();
+    const params=new URLSearchParams({
+      format:'jsonv2', q, addressdetails:'1', namedetails:'1', limit:'8', countrycodes:'jp',
+      viewbox:[b.getWest(), b.getNorth(), b.getEast(), b.getSouth()].join(','), bounded:'1'
+    });
+    const res=await fetch(`https://nominatim.openstreetmap.org/search?${params}`,{headers:{'accept':'application/json'}});
+    if(!res.ok) return;
+    const items=await res.json();
+    if(!items?.length){ alert('該当がありません'); return; }
+    const it=items[0]; const lat=Number(it.lat), lon=Number(it.lon);
+    placePin(lat, lon, it.namedetails?.name||it.name||null, it.display_name||null);
+    map.setView([lat,lon], 17);
+  }
+  document.getElementById('geoSearchBtn').addEventListener('click', ()=> searchPlace(document.getElementById('geoKw').value.trim()));
+  document.getElementById('geoKw').addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); searchPlace(e.target.value.trim()); }});
+
+  map.on('click', async (e)=>{
+    placePin(e.latlng.lat, e.latlng.lng, null, null);
+    const rev = await reverseGeocode(e.latlng.lat, e.latlng.lng);
+    mainPin.bindPopup(makePopupHtml(rev?.name||null, rev?.display_name||null)).openPopup();
+    if(rev?.display_name) addrEl.value = rev.display_name;
+  });
+
+  // index.html からの遷移パラメータ
+  (function applyQueryPin(){
+    const sp=new URLSearchParams(location.search);
+    const lat=Number(sp.get('lat')); const lng=Number(sp.get('lng'));
+    const name=sp.get('name'); const addr=sp.get('addr');
+    if(Number.isFinite(lat) && Number.isFinite(lng)){
+      map.setView([lat,lng], 17);
+      placePin(lat,lng, name||null, addr||null);
+      if(addr && !document.getElementById('place').value) document.getElementById('place').value = addr;
+    }
+  })();
+
+  // ===== 投稿処理（列未認識時に自動でオプション列を外して再試行） =====
+  async function insertWithSchemaFallback(payload) {
+    // 最多でオプション列4つまで段階的に外して再試行
+    const OPTIONAL = ['place_name','address','latitude','longitude'];
+    const tried = new Set();
+    let current = {...payload};
+
+    for (let i=0; i<=OPTIONAL.length; i++) {
+      const { error } = await supabaseClient.from('reviews').insert(current);
+      if (!error) return { error:null }; // 成功
+      const msg = String(error.message||'');
+      // PostgREST: "Could not find the 'xxx' column of 'reviews' in the schema cache"
+      const m = msg.match(/'([a-z_]+)'\s+column/i);
+      const missing = m?.[1];
+
+      if (missing && OPTIONAL.includes(missing) && !tried.has(missing)) {
+        delete current[missing];
+        tried.add(missing);
+        continue; // 次のループで再試行
+      }
+      // それ以外のエラーはそのまま返す
+      return { error };
+    }
+    return { error: new Error('insert failed') };
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const { data:{ session } } = await supabaseClient.auth.getSession();
+    if(!session){
+      alert('投稿にはログインが必要です。ログイン / 登録ページへ移動します。');
+      window.location.href = './account.html';
+      return;
+    }
+
+    const raw = {
+      workplace_name: form.workplace.value.trim(),
+      category_jp: form.category.value,
+      role: form.role.value.trim(),
+      prefecture_jp: form.pref.value,
+      pay_rating: Number(form.pay_rating.value),
+      human_relations_rating: Number(form.human_rating.value),
+      time_off_rating: Number(form.rest_rating.value),
+      growth_rating: Number(form.growth_rating.value),
+      comment: form.comment.value.trim(),
+      location: (form.place.value.trim() || null),
+
+      latitude:  (form.latitude.value ? Number(form.latitude.value) : null),
+      longitude: (form.longitude.value ? Number(form.longitude.value) : null),
+      place_name:(form.place_name.value || null),
+      address:   (form.address.value || null),
+    };
+
+    const in15 = (n)=> Number.isFinite(n) && n>=1 && n<=5;
+    if(!raw.workplace_name){ alert('アルバイト先名は必須です'); return; }
+    if(!raw.category_jp){ alert('カテゴリを選択してください'); return; }
+    if(!raw.role){ alert('職種は必須です'); return; }
+    if(!raw.prefecture_jp){ alert('都道府県を選択してください'); return; }
+    if(![raw.pay_rating,raw.human_relations_rating,raw.time_off_rating,raw.growth_rating].every(in15)){
+      alert('評価は1〜5で入力してください'); return;
+    }
+
+    const prefectures=["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
+    const prefecture_code = prefectures.indexOf(raw.prefecture_jp) + 1;
+    if(prefecture_code <= 0){ alert('都道府県の値が不正です'); return; }
+
+    const CAT_MAP = { '小売':'retail','飲食':'food','塾・教育':'education','物流':'logistics','その他':'other' };
+    const category = CAT_MAP[raw.category_jp] || 'other';
+
+    const payloadDb = {
+      user_id: session.user.id,
+      store_name: raw.workplace_name,
+      job_role: raw.role,
+      category,
+      prefecture_code,
+      body: raw.comment,
+      location: raw.location,
+      pay_rating: raw.pay_rating,
+      human_relations_rating: raw.human_relations_rating,
+      time_off_rating: raw.time_off_rating,
+      growth_rating: raw.growth_rating,
+      published: true,
+
+      latitude: raw.latitude,
+      longitude: raw.longitude,
+      place_name: raw.place_name,
+      address: raw.address || raw.location || null,
+    };
+
+    submitBtn.disabled = true;
+    const { error } = await insertWithSchemaFallback(payloadDb);
+    if (error) {
+      console.error(error);
+      alert('投稿に失敗しました：' + (error.message || 'unknown'));
+      submitBtn.disabled = false;
+      return;
+    }
+
+    // 成功時の遷移（index.html に中心座標＆検索語を持たせて戻る）
+if(toast){ toast.textContent='投稿しました。地図へ移動します…'; toast.classList.add('show'); }
+
+const to = new URL('./index.html', location.href);
+to.searchParams.set('q', raw.workplace_name);
+if (Number.isFinite(raw.latitude) && Number.isFinite(raw.longitude)) {
+  to.searchParams.set('lat', String(raw.latitude));
+  to.searchParams.set('lng', String(raw.longitude));
+}
+setTimeout(()=>{ window.location.href = to.toString(); }, 900);
+
+  });
+
+  await loadSideLists();
+
+})();
+</script>
+</body>
+</html>

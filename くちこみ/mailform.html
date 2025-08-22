@@ -1,0 +1,321 @@
+<!-- mailform.html（完全版｜プラポリと同じヘッダー機能搭載｜RPC版） -->
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>お問い合わせ</title>
+  <link rel="icon" href="images/logo.png" />
+  <style>
+    :root{
+      --bg:#f5f7fb; --card:#ffffff; --ink:#111827; --line:#e5e7eb;
+      --accent:#111827; --ok:#16a34a; --err:#ef4444; --muted:#6b7280;
+      --panel:#ffffff; --maxw:1200px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; background:var(--bg); color:var(--ink);
+      font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+      line-height:1.6;
+    }
+    a,button{ transition:background .15s ease,border-color .15s ease,box-shadow .15s ease; }
+    a:focus-visible,button:focus-visible{ outline:2px solid #94a3b8; outline-offset:2px; }
+    header{ position:sticky; top:0; z-index:10; background:var(--panel); border-bottom:1px solid var(--line); }
+    .header-inner{
+      max-width:var(--maxw); margin:0 auto; padding:14px 16px;
+      display:flex; align-items:center; gap:12px 16px; flex-wrap:wrap; position:relative;
+    }
+    .brand{ padding:10px 16px; border:2px solid var(--ink); border-radius:999px; font-weight:700; letter-spacing:.02em; font-size:clamp(14px,1.4vw + 10px,18px); }
+    nav#siteNav{ margin-left:auto; display:flex; gap:12px; font-size:14px; flex-wrap:wrap; }
+    nav#siteNav a{ color:var(--ink); text-decoration:none; padding:6px 10px; border-radius:8px; }
+    nav#siteNav a:hover{ background:#f4f4f5; }
+    .btn{ appearance:none; border:1px solid var(--ink); background:var(--accent); color:#fff; padding:10px 16px; border-radius:10px; cursor:pointer; font-weight:600; }
+    .btn.secondary{ background:#fff; color:var(--ink); border-color:var(--line); }
+    .only-mobile{ display:none; }
+    .menu-btn{
+      display:none; appearance:none; border:1px solid var(--line); background:#fff; color:var(--ink);
+      border-radius:10px; width:44px; height:40px; cursor:pointer;
+      align-items:center; justify-content:center; flex-direction:column; gap:6px;
+    }
+    .menu-btn .bar{ width:22px!important; height:2px!important; background:var(--ink)!important; display:block; border-radius:1px; transition:transform .2s ease, opacity .2s ease; }
+    .menu-btn[aria-expanded="true"] .bar:nth-child(1){ transform:translateY(8px) rotate(45deg); }
+    .menu-btn[aria-expanded="true"] .bar:nth-child(2){ opacity:0; }
+    .menu-btn[aria-expanded="true"] .bar:nth-child(3){ transform:translateY(-8px) rotate(-45deg); }
+    @media (max-width:980px){
+      .menu-btn{ display:inline-flex; }
+      .brand{ order:1; }
+      .menu-btn{ order:2; margin-left:auto; }
+      nav#siteNav{
+        order:3; position:absolute; top:100%; left:0; right:0;
+        background:var(--panel); border-bottom:1px solid var(--line);
+        display:grid; grid-auto-rows:min-content; gap:6px;
+        padding:0 16px; max-height:0; overflow:hidden; transition:max-height .25s ease;
+        margin-left:0;
+      }
+      nav#siteNav.open{ padding:8px 16px 12px; max-height:calc(100vh - 60px); }
+      nav#siteNav a, nav#siteNav .btn{ display:block; width:100%; text-align:left; }
+      nav#siteNav .btn.secondary{ text-align:center; }
+      nav#siteNav .only-mobile{ display:block; }
+    }
+    .page{ max-width:var(--maxw); margin:24px auto; padding:0 16px; }
+    .wrap{min-height:calc(100svh - 72px); display:grid; place-items:center; padding:24px 0}
+    .card{
+      width:100%; max-width:720px; background:var(--card); border:1px solid var(--line);
+      border-radius:16px; box-shadow:0 8px 24px rgba(0,0,0,.06); padding:28px
+    }
+    h1{margin:0 0 8px; font-size:22px}
+    p.lead{margin:0 0 20px; color:var(--muted); font-size:14px}
+    label{display:block; font-weight:700; margin:14px 0 6px}
+    .req::after{content:" *"; color:var(--err); font-weight:700}
+    .card input,.card textarea,.card button[type="submit"]{
+      width:100%; font:inherit; padding:12px 14px; border-radius:12px; border:1px solid var(--line);
+      background:#fff; color:var(--ink); outline:none; transition:border .15s, box-shadow .15s;
+    }
+    .card input:focus,.card textarea:focus{ border-color:#cbd5e1; box-shadow:0 0 0 4px rgba(17,24,39,.08); }
+    textarea{min-height:160px; resize:vertical}
+    .row{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+    .actions{display:flex; gap:12px; align-items:center; margin-top:16px}
+    button[type="submit"]{background:var(--accent); color:#fff; border:none; cursor:pointer; font-weight:700}
+    button[disabled]{opacity:.6; cursor:not-allowed}
+    .note{font-size:12px; color:var(--muted)}
+    .msg{margin-top:14px; font-size:14px; display:none; word-break:break-word}
+    .msg.ok{color:var(--ok)} .msg.err{color:var(--err)}
+    .hp{position:absolute; left:-10000px; top:auto; width:1px; height:1px; overflow:hidden}
+    footer{margin:24px 0; color:var(--muted); font-size:12px; text-align:center}
+    @media (max-width: 720px){
+      .wrap{padding:18px 0}
+      .card{padding:22px; border-radius:14px}
+      h1{font-size:20px}
+      p.lead{font-size:13px}
+      .row{grid-template-columns:1fr; gap:10px}
+      .actions{flex-direction:column; align-items:stretch; gap:10px}
+      .note{text-align:left}
+    }
+    @media (max-width: 400px){
+      .card{padding:18px; border-radius:12px}
+      input,textarea,button{padding:12px}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">バイトの口コミ～</div>
+      <button id="menuToggle" class="menu-btn" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="メニュー">
+        <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+      </button>
+      <nav id="siteNav">
+        <a href="./index.html">ホーム</a>
+        <a href="./review.html">口コミ一覧</a>
+        <a href="./about.html">サイトについて</a>
+        <a href="./terms.html">利用規約</a>
+        <a href="./privacy.html">プライバシーポリシー</a>
+        <a href="./mailform.html" aria-current="page">お問い合わせ</a>
+        <a href="./form.html" class="account">投稿</a>
+        <a href="./setting.html" id="settingsLink" class="only-mobile" style="display:none">アカウント設定</a>
+        <a href="./account.html" id="accountLink" class="account">アカウント作成</a>
+        <span id="user-chip" style="display:none; padding:6px 10px; border:1px solid var(--line); border-radius:999px; font-size:14px;"></span>
+        <button id="logoutBtn" class="btn secondary" type="button" style="display:none;">ログアウト</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="wrap">
+      <section class="card" role="main" aria-labelledby="title">
+        <h1 id="title">お問い合わせ</h1>
+        <p class="lead">以下にご記入の上、送信してください。<span class="note">* は必須</span></p>
+
+        <form id="contact-form" novalidate>
+          <label class="req" for="subject">件名</label>
+          <input id="subject" name="subject" type="text" maxlength="200" autocomplete="off" required placeholder="例）コメント削除の相談" />
+          <div class="row">
+            <div>
+              <label class="req" for="name">お名前</label>
+              <input id="name" name="name" type="text" maxlength="120" autocomplete="name" required placeholder="山田 太郎" />
+            </div>
+            <div>
+              <label for="email">メールアドレス</label>
+              <input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="taro@example.com" />
+            </div>
+          </div>
+          <label class="req" for="body">内容</label>
+          <textarea id="body" name="body" maxlength="4000" required placeholder="ご用件の詳細をご記入ください。"></textarea>
+          <!-- 蜜壺（スパム対策）。人間は触らない -->
+          <div class="hp" aria-hidden="true">
+            <label for="company">会社名（記入しないでください）</label>
+            <input id="company" name="company" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+          <div class="actions">
+            <button id="sendBtn" type="submit">送信する</button>
+            <span class="note">送信には数秒かかる場合があります。</span>
+          </div>
+          <div id="msg-ok" class="msg ok" role="status" aria-live="polite"></div>
+          <div id="msg-err" class="msg err" role="alert" aria-live="assertive"></div>
+          <div id="msg-debug" class="msg" style="color:#334155; display:none;"></div>
+        </form>
+
+        <footer>© 2025 バイトの口コミ（試作）</footer>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" crossorigin="anonymous"></script>
+  <script>
+  (async () => {
+    const SUPABASE_URL = "https://cpxnvednnwuovkzzyvmh.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNweG52ZWRubnd1b3Zrenp5dm1oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTE1MzQ5MTksImV4cCI6MjA2NzExMDkxOX0.0-L8ggHVxQtMzEREMOqf7BOTRP2oBIJJtjE2tmnwmdk";
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+    });
+    const PROJECT_REF = (new URL(SUPABASE_URL).host.split(".")[0]) || "cpxnvednnwuovkzzyvmh";
+
+    // ====== Header menu ======
+    const menuBtn  = document.getElementById('menuToggle');
+    const siteNav  = document.getElementById('siteNav');
+    const userChip = document.getElementById('user-chip');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const accountLink = document.getElementById('accountLink');
+    const settingsLink = document.getElementById('settingsLink');
+
+    function closeMenu(){ if (!siteNav) return; siteNav.classList.remove('open'); if (menuBtn) menuBtn.setAttribute('aria-expanded','false'); }
+    function toggleMenu(){ if (!siteNav) return; const willOpen = !siteNav.classList.contains('open'); siteNav.classList.toggle('open', willOpen); if (menuBtn) menuBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false'); }
+    if (menuBtn) menuBtn.addEventListener('click', (e)=>{ e.stopPropagation(); toggleMenu(); });
+    document.addEventListener('click', (e)=>{ if (!siteNav || !siteNav.classList.contains('open')) return; const withinMenu = siteNav.contains(e.target); const withinBtn  = menuBtn && menuBtn.contains(e.target); if (!withinMenu && !withinBtn) closeMenu(); });
+    document.addEventListener('keydown', (e)=>{ if (e.key === 'Escape') closeMenu(); });
+    window.addEventListener('resize', ()=>{ if (window.matchMedia('(min-width: 981px)').matches) closeMenu(); });
+    if (siteNav) siteNav.addEventListener('click', (e) => { const t = e.target; if (t && (t.closest('a') || t.closest('button'))) closeMenu(); });
+
+    // ====== Login state ======
+    const displayNameFrom = (user, profile) => { const emailLocal = (user?.email || '').split('@')[0]; return (profile?.nickname || profile?.name || emailLocal || 'ゲスト'); };
+    function setLoggedOutUI(){ if(userChip) userChip.style.display='none'; if(logoutBtn) logoutBtn.style.display='none'; if(accountLink) accountLink.style.display=''; if(settingsLink) settingsLink.style.display='none'; }
+    function setLoggedInUI(name){ if(userChip){ userChip.textContent = `${name} 様（ログイン中）`; userChip.style.display='inline-block'; } if(logoutBtn) logoutBtn.style.display='inline-block'; if(accountLink) accountLink.style.display='none'; if(settingsLink) settingsLink.style.display=''; }
+    async function showSession(){
+      const { data:{ session } } = await supabaseClient.auth.getSession();
+      if(!session) return setLoggedOutUI();
+      const user = session.user;
+      let prof = null;
+      try{ const { data:row } = await supabaseClient.from('profiles').select('nickname,name').eq('id', user.id).maybeSingle(); prof = row || null; }catch(_){}
+      setLoggedInUI(displayNameFrom(user, prof));
+    }
+
+    function purgeAuthStorage(){
+      try{
+        const prefixes=[`sb-${PROJECT_REF}-auth-token`, `sb-${PROJECT_REF}-auth-token.`];
+        [localStorage,sessionStorage].forEach(store=>{
+          if(!store) return;
+          for(let i=store.length-1;i>=0;i--){ const k=store.key(i); if(k && prefixes.some(p=>k.startsWith(p))) store.removeItem(k); }
+          store.removeItem('supabase.auth.token');
+        });
+        document.cookie='sb-access-token=; Max-Age=0; path=/';
+        document.cookie='sb-refresh-token=; Max-Age=0; path=/';
+      }catch(_){}
+    }
+    const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
+    const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]);
+
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', async ()=>{
+        if(logoutBtn.dataset.busy==='1') return;
+        logoutBtn.dataset.busy='1';
+        const old=logoutBtn.textContent; logoutBtn.textContent='ログアウト中…'; logoutBtn.disabled=true;
+        try{
+          setLoggedOutUI();
+          try{ await Promise.race([supabaseClient.auth.signOut({scope:'local'}), sleep(500)]);}catch(_){}
+          purgeAuthStorage();
+          (async()=>{ try{ await withTimeout(supabaseClient.auth.signOut({scope:'global'}), 2500);}catch(_){}})();
+          await sleep(200); await showSession();
+        }finally{
+          logoutBtn.textContent=old; logoutBtn.disabled=false; logoutBtn.dataset.busy='0';
+        }
+      });
+    }
+
+    await showSession();
+    supabaseClient.auth.onAuthStateChange(async()=>{ await showSession(); });
+
+    // ====== お問い合わせ（RPC版） ======
+    const form   = document.getElementById("contact-form");
+    const btn    = document.getElementById("sendBtn");
+    const okMsg  = document.getElementById("msg-ok");
+    const errMsg = document.getElementById("msg-err");
+    const dbgMsg = document.getElementById("msg-debug");
+    const isDebug = new URL(location.href).searchParams.get('debug') === '1';
+
+    function setStatus({ ok, text, debug }){
+      okMsg.style.display = ok ? "block" : "none";
+      errMsg.style.display = ok ? "none"  : "block";
+      (ok ? okMsg : errMsg).textContent = text;
+      if (isDebug && debug){ dbgMsg.textContent = debug; dbgMsg.style.display = 'block'; }
+      else { dbgMsg.style.display = 'none'; dbgMsg.textContent = ''; }
+    }
+
+    function validate({ subject, name, email, body, honeypot }) {
+      if (honeypot) return { ok: false, message: "Bot submission blocked." };
+      if (!subject.trim()) return { ok: false, message: "件名は必須です。"};
+      if (!name.trim())    return { ok: false, message: "お名前は必須です。"};
+      if (!body.trim())    return { ok: false, message: "内容は必須です。"};
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, message: "メールアドレスの形式が不正です。"};
+      return { ok: true };
+    }
+
+    function humanizeSupabaseError(err){
+      const msg = (err && (err.message || err.msg || String(err))) || '';
+      if (/row-level security/i.test(msg) || /RLS/i.test(msg)) return "権限ポリシー（RLS）で拒否されています。下記のSQLセットアップを実施してください。";
+      if (/timeout/i.test(msg)) return "タイムアウトしました。通信状況をご確認のうえ再度お試しください。";
+      if (/column .* does not exist/i.test(msg)) return "サーバ側テーブルの列名が一致していません。SQL定義を適用してください。";
+      return "送信に失敗しました。時間をおいて再度お試しください。";
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      okMsg.style.display = "none"; errMsg.style.display = "none"; dbgMsg.style.display = "none";
+
+      const data = {
+        subject: document.getElementById("subject").value,
+        name:    document.getElementById("name").value,
+        email:   document.getElementById("email").value || null,
+        body:    document.getElementById("body").value,
+        honeypot:document.getElementById("company").value,
+      };
+      const v = validate(data);
+      if (!v.ok) { setStatus({ ok:false, text: v.message}); return; }
+      if (data.honeypot) { setStatus({ ok:true, text:"送信しました。ありがとうございました！" }); form.reset(); return; } // 蜜壺に入ってたら無言成功扱い
+
+      const page_url = location.href;
+      const user_agent = navigator.userAgent;
+      btn.disabled = true; btn.textContent = "送信中...";
+
+      const timeout = (ms) => new Promise((_, rej) => setTimeout(() => rej(new Error("タイムアウトしました。")), ms));
+
+      try {
+        let user_id = null;
+        try { user_id = (await supabaseClient.auth.getUser()).data.user?.id || null; } catch(_){}
+
+        // ★ ここが変更点：RPC関数（SECURITY DEFINER）に投げる
+        const rpc = supabaseClient.rpc('add_contact_message', {
+          p_subject:  data.subject.trim(),
+          p_name:     data.name.trim(),
+          p_email:    data.email ? data.email.trim() : null,
+          p_body:     data.body.trim(),
+          p_page_url: page_url,
+          p_user_agent: user_agent,
+          p_user_id:  user_id
+        });
+
+        const { error } = await Promise.race([rpc, timeout(15000)]);
+        if (error) throw error;
+
+        setStatus({ ok:true, text:"送信しました。ありがとうございました！" });
+        form.reset();
+      } catch (err) {
+        console.error(err);
+        setStatus({ ok:false, text: humanizeSupabaseError(err), debug: (err && (err.message || err.details || '')) });
+      } finally {
+        btn.disabled = false; btn.textContent = "送信する";
+      }
+    }, { passive:false });
+  })();
+  </script>
+</body>
+</html>

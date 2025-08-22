@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>プライバシーポリシー | アルバイトの口コミサイト</title>
+  <link rel="icon" href="images/logo.png" />
+  <meta name="description" content="アルバイトの口コミサイトのプライバシーポリシー（個人情報保護方針）ページです。" />
+  <style>
+    :root{
+      --bg:#fafafa; --panel:#ffffff; --ink:#1d1d1f;
+      --muted:#6b7280; --line:#e5e7eb; --accent:#111827;
+      --maxw:1200px;
+    }
+    *{ box-sizing:border-box; min-width:0; }
+    html,body{ height:100%; }
+    body{
+      margin:0; background:var(--bg); color:var(--ink);
+      font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+      line-height:1.7; text-rendering:optimizeLegibility; -webkit-font-smoothing:antialiased;
+    }
+    a,button{ transition:background .15s ease,border-color .15s ease,box-shadow .15s ease; }
+    a:focus-visible,button:focus-visible{ outline:2px solid #94a3b8; outline-offset:2px; }
+
+    /* Header */
+    header{ position:sticky; top:0; z-index:10; background:var(--panel); border-bottom:1px solid var(--line); }
+    .header-inner{
+      max-width:var(--maxw); margin:0 auto; padding:14px 16px;
+      display:flex; align-items:center; gap:12px 16px; flex-wrap:wrap; position:relative;
+    }
+    .brand{ padding:10px 16px; border:2px solid var(--ink); border-radius:999px; font-weight:700; letter-spacing:.02em; font-size:clamp(14px,1.4vw + 10px,18px); }
+
+    /* デスクトップ時のナビ */
+    nav#siteNav{ margin-left:auto; display:flex; gap:12px; font-size:14px; flex-wrap:wrap; }
+    nav#siteNav a{ color:var(--ink); text-decoration:none; padding:6px 10px; border-radius:8px; }
+    nav#siteNav a:hover{ background:#f4f4f5; }
+    nav#siteNav .btn{ padding:8px 12px; }
+    .btn{ appearance:none; border:1px solid var(--ink); background:var(--accent); color:#fff; padding:10px 16px; border-radius:10px; cursor:pointer; font-weight:600; }
+    .btn.secondary{ background:#fff; color:var(--ink); border-color:var(--line); }
+
+    /* モバイル専用（デフォ非表示） */
+    .only-mobile{ display:none; }
+
+    /* ハンバーガーボタン（デフォ非表示） */
+    .menu-btn{
+      display:none; appearance:none; border:1px solid var(--line); background:#fff; color:var(--ink);
+      border-radius:10px; width:44px; height:40px; cursor:pointer;
+      align-items:center; justify-content:center; flex-direction:column; gap:6px;
+    }
+    .menu-btn .bar{
+      width:22px; height:2px; background:var(--ink); display:block; border-radius:1px;
+      transition:transform .2s ease, opacity .2s ease;
+    }
+    /* 開状態（×に変形） */
+    .menu-btn[aria-expanded="true"] .bar:nth-child(1){ transform:translateY(8px) rotate(45deg); }
+    .menu-btn[aria-expanded="true"] .bar:nth-child(2){ opacity:0; }
+    .menu-btn[aria-expanded="true"] .bar:nth-child(3){ transform:translateY(-8px) rotate(-45deg); }
+
+    /* モバイル：ドロップダウン化 */
+    @media (max-width:980px){
+      .menu-btn{ display:inline-flex; }
+      .brand{ order:1; }
+      .menu-btn{ order:2; margin-left:auto; }
+      nav#siteNav{
+        order:3; position:absolute; top:100%; left:0; right:0;
+        background:var(--panel); border-bottom:1px solid var(--line);
+        display:grid; grid-auto-rows:min-content; gap:6px;
+        padding:0 16px; max-height:0; overflow:hidden; transition:max-height .25s ease;
+        margin-left:0;
+      }
+      nav#siteNav.open{ padding:8px 16px 12px; max-height:calc(100vh - 60px); }
+      nav#siteNav a, nav#siteNav .btn{ display:block; width:100%; text-align:left; }
+      nav#siteNav .btn.secondary{ text-align:center; }
+      /* ここで only-mobile を可視化 */
+      nav#siteNav .only-mobile{ display:block; }
+    }
+
+    /* Layout */
+    .wrap{
+      max-width:var(--maxw); margin:24px auto; padding:0 16px;
+      display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:24px;
+    }
+    @media (max-width:1100px){ .wrap{ grid-template-columns:minmax(0,1fr) 280px; } }
+    @media (max-width:980px){ .wrap{ grid-template-columns:1fr; } }
+
+    /* Main */
+    .hero{ background:var(--panel); border:1px solid var(--line); padding:clamp(16px,2.2vw,20px); border-radius:14px; margin-bottom:20px; }
+    .hero h1{ margin:0 0 4px; font-size:clamp(20px,2.6vw,24px); }
+    .crumb{ color:var(--muted); font-size:13px; }
+    .section{ background:var(--panel); border:1px solid var(--line); padding:20px; border-radius:14px; margin-bottom:18px; }
+    .section h2{ margin:0 0 10px; font-size:18px; }
+    .section h3{ margin:18px 0 8px; font-size:16px; }
+    .note{ color:var(--muted); font-size:13px; }
+    .toc{ margin:0; padding-left:18px; line-height:1.9; }
+    .list{ margin:8px 0 0; padding-left:18px; line-height:1.9; }
+    .mono{ font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size:13px; }
+
+    /* Side */
+    .side{ display:grid; gap:16px; align-items:start; align-content:start; grid-auto-rows:max-content; }
+    .panel{ background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px; }
+    .ad{ height:clamp(160px,26vh,260px); display:grid; place-items:center; border:2px dashed #cbd5e1; font-size:clamp(20px,2.6vw,28px); color:#94a3b8; }
+
+    /* Footer */
+    footer{ margin:40px 0 24px; text-align:center; color:var(--muted); font-size:12px; }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">バイトの口コミ～</div>
+
+      <!-- ハンバーガー -->
+      <button id="menuToggle" class="menu-btn" type="button"
+        aria-expanded="false" aria-controls="siteNav" aria-label="メニュー">
+        <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+      </button>
+
+      <nav id="siteNav">
+        <a href="./index.html">ホーム</a>
+        <a href="./review.html">口コミ一覧</a>
+        <a href="./about.html">サイトについて</a>
+        <a href="./terms.html">利用規約</a>
+        <a href="./privacy.html" aria-current="page">プライバシーポリシー</a>
+        <a href="./mailform.html">お問い合わせ</a>
+        <a href="./form.html" class="account">投稿</a>
+        <!-- 追加：ハンバーガー時のみ表示する設定リンク（ログイン時のみJSで表示） -->
+        <a href="./setting.html" id="settingsLink" class="only-mobile">アカウント設定</a>
+        <a href="./account.html" id="accountLink" class="account">アカウント作成</a>
+        <span id="user-chip" style="display:none; padding:6px 10px; border:1px solid var(--line); border-radius:999px; font-size:14px;"></span>
+        <button id="logoutBtn" class="btn secondary" type="button" style="display:none;">ログアウト</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Main -->
+    <article>
+      <section class="hero">
+        <div class="crumb">ホーム / プライバシーポリシー</div>
+        <h1>プライバシーポリシー</h1>
+        <p class="note">制定日：2025年8月11日　最終更新：2025年8月11日</p>
+      </section>
+
+      <!-- 目次 -->
+      <section class="section" id="outline">
+        <h2>目次</h2>
+        <ol class="toc">
+          <li><a href="#policy">1. 基本方針</a></li>
+          <li><a href="#data">2. 取得する情報</a></li>
+          <li><a href="#how">3. 取得方法</a></li>
+          <li><a href="#purpose">4. 利用目的</a></li>
+          <li><a href="#cookie">5. クッキー等の利用</a></li>
+          <li><a href="#analytics">6. アクセス解析・広告</a></li>
+          <li><a href="#share">7. 外部送信・第三者提供・委託</a></li>
+          <li><a href="#retention">8. 保存期間</a></li>
+          <li><a href="#security">9. 安全管理措置</a></li>
+          <li><a href="#rights">10. ユーザーの権利</a></li>
+          <li><a href="#minor">11. 未成年の利用</a></li>
+          <li><a href="#transfer">12. 国外移転</a></li>
+          <li><a href="#legal">13. 準拠法等</a></li>
+          <li><a href="#procedure">14. 開示等の手続</a></li>
+          <li><a href="#contact">15. 連絡先</a></li>
+          <li><a href="#modify">16. 本ポリシーの変更</a></li>
+        </ol>
+      </section>
+
+      <!-- 本文（元のまま） -->
+      <section class="section" id="policy">
+        <h2>1. 基本方針</h2>
+        <p>「バイトの口コミ」（以下「本サービス」）は、個人情報の保護に関する法律（個人情報保護法）その他関係法令・ガイドラインを遵守し、ユーザーの個人情報を適正に取り扱います。</p>
+      </section>
+
+      <section class="section" id="data">
+        <h2>2. 取得する情報</h2>
+        <ol class="list">
+          <li><strong>アカウント情報：</strong>メールアドレス、パスワード（ハッシュ化）、ユーザーID</li>
+          <li><strong>プロフィール情報：</strong>ニックネーム、表示名、アイコン画像等（任意）</li>
+          <li><strong>投稿データ：</strong>口コミ本文、評価、投稿日時、編集履歴等</li>
+          <li><strong>技術情報：</strong>IPアドレス、ユーザーエージェント、リファラ、端末情報、Cookie/LocalStorage の識別子等</li>
+          <li><strong>お問い合わせ情報：</strong>氏名（またはニックネーム）、メールアドレス、件名、本文、送信時のメタ情報</li>
+        </ol>
+      </section>
+
+      <section class="section" id="how">
+        <h2>3. 取得方法</h2>
+        <p>ユーザーがフォームへ入力・送信する方法、ならびに本サービス利用時に自動的に生成・送信される技術情報の取得（Cookie 等）によります。</p>
+      </section>
+
+      <section class="section" id="purpose">
+        <h2>4. 利用目的</h2>
+        <ol class="list">
+          <li>本人認証、ログイン・セッション管理、アカウントの作成・維持</li>
+          <li>投稿・閲覧・検索等、本サービスの提供・運営・品質向上</li>
+          <li>不正利用の監視、規約違反への対応、セキュリティ対策</li>
+          <li>お問い合わせ対応、重要なお知らせ等の連絡</li>
+          <li>統計データの作成（個人が特定できない形での分析・改善）</li>
+          <li>（将来導入時）広告配信・効果測定、第三者サービス連携</li>
+        </ol>
+      </section>
+
+      <section class="section" id="cookie">
+        <h2>5. クッキー等の利用</h2>
+        <ol class="list">
+          <li>当サイトは、ログイン状態の維持、設定の保存、トラフィック測定等のため Cookie や LocalStorage を使用します。</li>
+          <li>ブラウザ設定により Cookie の受け入れを拒否できますが、本サービスの一部機能が正常に動作しない場合があります。</li>
+        </ol>
+      </section>
+
+      <section class="section" id="analytics">
+        <h2>6. アクセス解析・広告</h2>
+        <p>現在、アクセス解析・広告配信は<strong>限定的または未導入</strong>です。導入・変更時には、本ポリシーを更新し、必要に応じて同意取得やオプトアウト手段を提示します（例：Google アナリティクス、Google アドセンス等）。</p>
+      </section>
+
+      <section class="section" id="share">
+        <h2>7. 外部送信・第三者提供・委託</h2>
+        <ol class="list">
+          <li><strong>外部送信：</strong>認証・データ保管等のため、利用中のクラウド事業者に対して技術情報や必要最小限のデータが送信されることがあります。</li>
+          <li><strong>第三者提供：</strong>法令に基づく場合を除き、本人の同意なく第三者に提供しません。</li>
+          <li><strong>委託：</strong>サービス運営に必要な範囲で、クラウド事業者等へ取り扱いを委託することがあります。委託先の選定・契約・監督を適切に行います。</li>
+        </ol>
+      </section>
+
+      <section class="section" id="retention">
+        <h2>8. 保存期間</h2>
+        <p>利用目的達成に必要な期間、または法令で要求される期間保存します。不要となった情報は、合理的な期間内に削除・匿名化します。</p>
+      </section>
+
+      <section class="section" id="security">
+        <h2>9. 安全管理措置</h2>
+        <ol class="list">
+          <li>最小権限アクセス、認証情報の適切な管理、アクセスログの記録</li>
+          <li>通信の暗号化（TLS）および保存時の暗号化（クラウド事業者の仕組みを含む）</li>
+          <li>アプリ・DB のアクセス制御（例：RLS による行レベル保護、認可チェック）</li>
+          <li>脆弱性対策、バックアップ、障害・事故発生時の対応体制の整備</li>
+        </ol>
+      </section>
+
+      <section class="section" id="rights">
+        <h2>10. ユーザーの権利</h2>
+        <p>保有個人データについて、開示・訂正・追加・削除・利用停止等を求めることができます。詳細は「14. 開示等の手続」をご確認ください。</p>
+      </section>
+
+      <section class="section" id="minor">
+        <h2>11. 未成年の利用</h2>
+        <p>未成年の方は、親権者等の同意を得たうえでご利用ください。本人確認が必要となる場合があります。</p>
+      </section>
+
+      <section class="section" id="transfer">
+        <h2>12. 国外移転</h2>
+        <p>データは国外のサーバーに保存・処理される場合があります。その場合、法令の要請に応じた適切な保護措置を講じます。</p>
+      </section>
+
+      <section class="section" id="legal">
+        <h2>13. 準拠法等</h2>
+        <p>本ポリシーは日本法に準拠します。欧州経済領域（EEA）等からのアクセスがある場合は、適用される範囲で現地法令に沿った取扱いを行います。</p>
+      </section>
+
+      <section class="section" id="procedure">
+        <h2>14. 開示等の手続</h2>
+        <ol class="list">
+          <li>開示・訂正・削除・利用停止等の請求は、本人確認のうえ合理的な期間内に対応します。</li>
+          <li>請求は、<a href="./mailform.html">お問い合わせフォーム</a>からご連絡ください。内容により回答方法や所要期間が異なる場合があります。</li>
+        </ol>
+      </section>
+
+      <section class="section" id="contact">
+        <h2>15. 連絡先</h2>
+        <p>プライバシーに関するご相談は、<a href="./mailform.html">お問い合わせフォーム</a>よりお寄せください。</p>
+        <p class="note mono">運営名：バイトの口コミ（試作）</p>
+      </section>
+
+      <section class="section" id="modify">
+        <h2>16. 本ポリシーの変更</h2>
+        <p>内容を予告なく変更する場合があります。重要な変更は本サービス上で告知します。</p>
+      </section>
+    </article>
+
+    <!-- 右サイド（動的） -->
+    <aside class="side">
+      <div class="panel ad">広告</div>
+
+      <div class="panel">
+        <h3 style="margin:0 0 8px;font-size:16px">カテゴリ別</h3>
+        <ul id="catList" class="list"></ul>
+      </div>
+
+      <div class="panel">
+        <h3 style="margin:0 0 8px;font-size:16px">都道府県別</h3>
+        <ul id="prefList" class="list" style="columns:2;gap:12px"></ul>
+      </div>
+    </aside>
+  </main>
+
+  <footer>© 2025 バイトの口コミ（試作）</footer>
+
+  <!-- Supabase (ログイン表示／ログアウト／サイド動的読み込み) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" crossorigin="anonymous"></script>
+  <script>
+    (async () => {
+      const SUPABASE_URL = "https://cpxnvednnwuovkzzyvmh.supabase.co";
+      const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNweG52ZWRubnd1b3Zrenp5dm1oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTE1MzQ5MTksImV4cCI6MjA2NzExMDkxOX0.0-L8ggHVxQtMzEREMOqf7BOTRP2oBIJJtjE2tmnwmdk";
+      const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+      });
+
+      const PROJECT_REF = (new URL(SUPABASE_URL).host.split(".")[0]) || "cpxnvednnwuovkzzyvmh";
+      const userChip    = document.getElementById('user-chip');
+      const logoutBtn   = document.getElementById('logoutBtn');
+      const accountLink = document.getElementById('accountLink');
+      const settingsLink = document.getElementById('settingsLink'); // 追加
+
+      // ===== ハンバーガー =====
+      const menuBtn  = document.getElementById('menuToggle');
+      const siteNav  = document.getElementById('siteNav');
+
+      function closeMenu(){
+        if (!siteNav) return;
+        siteNav.classList.remove('open');
+        if (menuBtn) menuBtn.setAttribute('aria-expanded','false');
+      }
+      function toggleMenu(){
+        if (!siteNav) return;
+        const willOpen = !siteNav.classList.contains('open');
+        siteNav.classList.toggle('open', willOpen);
+        if (menuBtn) menuBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      }
+      if (menuBtn) {
+        menuBtn.addEventListener('click', (e)=>{ e.stopPropagation(); toggleMenu(); });
+      }
+      document.addEventListener('click', (e)=>{
+        if (!siteNav || !siteNav.classList.contains('open')) return;
+        const withinMenu = siteNav.contains(e.target);
+        const withinBtn  = menuBtn && menuBtn.contains(e.target);
+        if (!withinMenu && !withinBtn) closeMenu();
+      });
+      document.addEventListener('keydown', (e)=>{ if (e.key === 'Escape') closeMenu(); });
+      window.addEventListener('resize', ()=>{ if (window.matchMedia('(min-width: 981px)').matches) closeMenu(); });
+      if (siteNav) {
+        siteNav.addEventListener('click', (e) => {
+          const t = e.target;
+          if (t && (t.closest('a') || t.closest('button'))) closeMenu();
+        });
+      }
+
+      // ===== セッション表示 =====
+      const displayNameFrom = (user, profile) => {
+        const emailLocal = (user?.email || '').split('@')[0];
+        return (profile?.nickname || profile?.name || emailLocal || 'ゲスト');
+      };
+      function setLoggedOutUI(){
+        userChip.style.display='none';
+        logoutBtn.style.display='none';
+        if(accountLink) accountLink.style.display='';
+        if(settingsLink) settingsLink.style.display='none'; // 追加：未ログイン時は隠す
+      }
+      function setLoggedInUI(name){
+        userChip.textContent = `${name} 様（ログイン中）`;
+        userChip.style.display='inline-block';
+        logoutBtn.style.display='inline-block';
+        if(accountLink) accountLink.style.display='none';
+        if(settingsLink) settingsLink.style.display=''; // 追加：ログイン時に表示（可視化はCSS側）
+      }
+      async function showSession(){
+        const { data:{ session } } = await supabaseClient.auth.getSession();
+        if(!session) return setLoggedOutUI();
+        const user = session.user;
+        let prof = null;
+        try{
+          const { data:row } = await supabaseClient.from('profiles').select('nickname,name').eq('id', user.id).maybeSingle();
+          prof = row || null;
+        }catch(_){}
+        setLoggedInUI(displayNameFrom(user, prof));
+      }
+
+      // ===== 右カラム（動的） =====
+      const PREFS = ["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
+      const CAT_LABEL = { retail:'小売', food:'飲食', education:'塾・教育', logistics:'物流', other:'その他' };
+      const escapeHtml = (s)=> (s??'').toString().replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+
+      async function loadSideLists(){
+        // カテゴリ別
+        try{
+          const { data:cats, error:e1 } = await supabaseClient.from('v_category_counts').select('*');
+          const catEl = document.getElementById('catList');
+          if(e1){ catEl.innerHTML = '<li class="note">読み込み失敗</li>'; }
+          else{
+            const html = (cats||[])
+              .map(c => `<li><a href="./review.html?category=${encodeURIComponent(c.category)}">${escapeHtml(CAT_LABEL[c.category] || c.category)}（${c.cnt}）</a></li>`)
+              .join('');
+            catEl.innerHTML = html || '<li class="note">データなし</li>';
+          }
+        }catch(_){
+          document.getElementById('catList').innerHTML = '<li class="note">読み込み失敗</li>';
+        }
+
+        // 都道府県別
+        try{
+          const { data:prefs, error:e2 } = await supabaseClient.from('v_pref_counts').select('*');
+          const prefEl = document.getElementById('prefList');
+          if(e2){ prefEl.innerHTML = '<li class="note">読み込み失敗</li>'; }
+          else{
+            const html2 = (prefs||[])
+              .sort((a,b)=>(a.prefecture_code||0)-(b.prefecture_code||0))
+              .map(p=>{
+                const name = PREFS[(p.prefecture_code||1)-1] || String(p.prefecture_code||'');
+                return `<li><a href="./review.html?pref=${encodeURIComponent(p.prefecture_code)}">${escapeHtml(name)}（${p.cnt}）</a></li>`;
+              }).join('');
+            prefEl.innerHTML = html2 || '<li class="note">データなし</li>';
+          }
+        }catch(_){
+          document.getElementById('prefList').innerHTML = '<li class="note">読み込み失敗</li>';
+        }
+      }
+
+      // ===== 起動時処理 =====
+      await showSession();
+      await loadSideLists();
+      supabaseClient.auth.onAuthStateChange(async()=>{ await showSession(); await loadSideLists(); });
+
+      // logout（リロード不要）
+      function purgeAuthStorage(){
+        try{
+          const prefixes=[`sb-${PROJECT_REF}-auth-token`, `sb-${PROJECT_REF}-auth-token.`];
+          [localStorage,sessionStorage].forEach(store=>{
+            if(!store) return;
+            for(let i=store.length-1;i>=0;i--){
+              const k=store.key(i);
+              if(k && prefixes.some(p=>k.startsWith(p))) store.removeItem(k);
+            }
+            store.removeItem('supabase.auth.token');
+          });
+          document.cookie='sb-access-token=; Max-Age=0; path=/';
+          document.cookie='sb-refresh-token=; Max-Age=0; path=/';
+        }catch(_){}
+      }
+      const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
+      const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]);
+
+      logoutBtn.addEventListener('click', async ()=>{
+        if(logoutBtn.dataset.busy==='1') return;
+        logoutBtn.dataset.busy='1';
+        const old=logoutBtn.textContent; logoutBtn.textContent='ログアウト中…'; logoutBtn.disabled=true;
+        try{
+          setLoggedOutUI();
+          try{ await Promise.race([supabaseClient.auth.signOut({scope:'local'}), sleep(500)]);}catch(_){}
+          purgeAuthStorage();
+          (async()=>{ try{ await withTimeout(supabaseClient.auth.signOut({scope:'global'}), 2500);}catch(_){}})();
+          await sleep(200); await showSession(); await loadSideLists();
+        }finally{
+          logoutBtn.textContent=old; logoutBtn.disabled=false; logoutBtn.dataset.busy='0';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

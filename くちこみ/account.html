@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>アカウント登録 / ログイン（Supabase + Netlify）</title>
+<style>
+  :root{
+    --bg:#f5f7fb; --card:#ffffff; --ink:#111827; --line:#e5e7eb;
+    --accent:#3b82f6; --ok:#10b981; --err:#ef4444; --muted:#6b7280;
+  }
+  *{box-sizing:border-box} html{height:100%}
+  body{
+    margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+    background:var(--bg); color:var(--ink); min-height:100vh; display:grid; place-items:center; padding:24px;
+  }
+  .wrap{ width:100%; max-width:980px; display:grid; gap:24px; grid-template-columns:1fr 1fr; align-items:start; }
+  .card{ background:var(--card); border:1px solid var(--line); border-radius:16px; padding:24px; box-shadow:0 10px 30px rgba(0,0,0,.12); }
+  h2{margin:0 0 12px; font-size:24px; line-height:1.25}
+  label{display:block; margin-top:12px; font-weight:700}
+  input,button,textarea{
+    width:100%; padding:12px 14px; border-radius:10px; border:1px solid var(--line); background:#fff; font-size:16px;
+    outline:none; transition:border .15s, box-shadow .15s;
+  }
+  input::placeholder{color:var(--muted)}
+  input:focus,textarea:focus{border-color:#cbd5e1; box-shadow:0 0 0 4px rgba(17,24,39,.08)}
+  .btn{margin-top:16px; background:var(--accent); border-color:var(--accent); font-weight:700; cursor:pointer; color:#fff}
+  .btn:disabled{opacity:.6; cursor:not-allowed}
+  .note{font-size:13px; margin-top:6px}
+  .ok{color:var(--ok)} .err{color:var(--err)} .muted{color:var(--muted)}
+  .tiny{font-size:12px; color:var(--muted); margin-top:6px}
+  @media (max-width: 960px){ body{padding:20px} .wrap{max-width:680px; grid-template-columns:1fr} }
+  @media (max-width: 560px){ body{padding:16px} .card{padding:16px; border-radius:12px} h2{font-size:20px} label{margin-top:10px} .note{font-size:12px} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Sign Up -->
+    <div class="card">
+      <h2>新規登録（即ログイン）</h2>
+      <form id="signup-form" autocomplete="on">
+        <label>メールアドレス
+          <input id="su-email" type="email" placeholder="you@example.com" required />
+        </label>
+        <label>パスワード
+          <input id="su-pass" type="password" minlength="8" placeholder="8文字以上" required />
+        </label>
+        <label>ニックネーム（任意）
+          <input id="su-nick" type="text" placeholder="表示名" />
+        </label>
+        <button id="su-btn" class="btn" type="submit">登録してログイン</button>
+        <div id="su-msg" class="note muted"></div>
+      </form>
+    </div>
+
+    <!-- Login -->
+    <div class="card">
+      <h2>ログイン</h2>
+      <form id="login-form" autocomplete="on">
+        <label>メールアドレス
+          <input id="lo-email" type="email" required />
+        </label>
+        <label>パスワード
+          <input id="lo-pass" type="password" required />
+        </label>
+        <button id="lo-btn" class="btn" type="submit">ログイン</button>
+        <div id="lo-msg" class="note muted"></div>
+      </form>
+
+      <button id="reset-btn" style="margin-top:12px" class="btn" type="button">パスワードをリセット</button>
+    </div>
+  </div>
+
+  <!-- Supabase JS v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+  // ====== Supabase 初期化 ======
+  const SUPABASE_URL = "https://cpxnvednnwuovkzzyvmh.supabase.co";
+  const SUPABASE_ANON_KEY =
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNweG52ZWRubnd1b3Zrenp5dm1oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTE1MzQ5MTksImV4cCI6MjA2NzExMDkxOX0.0-L8ggHVxQtMzEREMOqf7BOTRP2oBIJJtjE2tmnwmdk";
+
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true
+    }
+  });
+
+  const redirectAfterLogin = () => { location.href = "index.html"; };
+
+  // ====== Reset URL 決定（file://完全対応） ======
+  function getResetUrl() {
+    if (/^https?:$/.test(location.protocol)) {
+      return `${location.origin}/reset.html`;
+    }
+    let base = (localStorage.getItem("RESET_BASE_URL") || "").trim();
+    if (!/^https?:\/\//i.test(base)) {
+      base = prompt("本番サイトのベースURLを入力してください（例: https://your-site.netlify.app）");
+      if (!base) return null;
+      if (!/^https?:\/\//i.test(base)) {
+        alert("http/https から始まる完全なURLを入力してください。");
+        return null;
+      }
+      base = base.replace(/\/+$/,"");
+      localStorage.setItem("RESET_BASE_URL", base);
+    }
+    return `${base.replace(/\/+$/,"")}/reset.html`;
+  }
+
+  // --- profiles を必ず用意（なければ作る/あれば維持） ---
+  async function ensureProfileExists(user, extra = {}) {
+    if (!user) return;
+    try {
+      const { data: rows, error: selErr } = await sb.from("profiles").select("id").eq("id", user.id).limit(1);
+      if (selErr) throw selErr;
+      if (!rows || rows.length === 0) {
+        await sb.from("profiles").upsert({
+          id: user.id,
+          email: user.email ?? null,
+          nickname: extra.nickname || null
+        });
+      }
+    } catch(e) { console.warn("ensureProfileExists:", e?.message || e); }
+  }
+
+  // ====== セッション確定を待ってから遷移（重要） ======
+  async function waitForSession(timeoutMs = 4000) {
+    const start = Date.now();
+
+    // まず即時に取得できるか確認
+    const got = async () => (await sb.auth.getSession()).data.session;
+    if (await got()) return;
+
+    // 取得できない場合はイベントを購読しつつ短ポーリング
+    let resolved = false;
+    const { data: { subscription } } = sb.auth.onAuthStateChange(async (event, session) => {
+      if ((event === "SIGNED_IN" || event === "TOKEN_REFRESHED") && session && !resolved) {
+        resolved = true;
+        subscription.unsubscribe();
+        return;
+      }
+    });
+
+    // 短ポーリングで確定を待つ（Safari/モバイルの遅延対策）
+    while (!resolved && Date.now() - start < timeoutMs) {
+      const s = await got();
+      if (s) { resolved = true; break; }
+      await new Promise(r => setTimeout(r, 120));
+    }
+    try { subscription.unsubscribe(); } catch(_) {}
+  }
+
+  // ====== サインアップ（既存メールは復活ログイン処理） ======
+  const suForm = document.getElementById("signup-form");
+  const suBtn  = document.getElementById("su-btn");
+  const suMsg  = document.getElementById("su-msg");
+
+  suForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    suMsg.textContent = ""; suMsg.className = "note muted"; suBtn.disabled = true;
+
+    const email    = document.getElementById("su-email").value.trim();
+    const password = document.getElementById("su-pass").value;
+    const nickname = document.getElementById("su-nick").value.trim() || null;
+
+    try {
+      // 1) 既存ならそのままログイン
+      const trySignIn = await sb.auth.signInWithPassword({ email, password });
+      if (!trySignIn.error) {
+        await ensureProfileExists(trySignIn.data.user, { nickname });
+        suMsg.textContent = "既存アカウントでログインしました。遷移します…";
+        await waitForSession();            // ★セッション確定待ち
+        redirectAfterLogin();
+        return;
+      }
+
+      // 2) 新規登録 → セッションが無い環境用にサインインまで担保
+      const res = await sb.auth.signUp({ email, password });
+      if (res.error) throw res.error;
+
+      let user = res.data.user;
+      if (!res.data.session) {
+        const si = await sb.auth.signInWithPassword({ email, password });
+        if (si.error) throw si.error;
+        user = si.data.user;
+      }
+
+      await ensureProfileExists(user, { nickname });
+      suMsg.textContent = "登録・ログイン成功。遷移します…";
+      await waitForSession();              // ★セッション確定待ち
+      redirectAfterLogin();
+
+    } catch (err) {
+      console.error(err);
+      suMsg.textContent = err?.message || "登録に失敗しました";
+      suMsg.className = "note err";
+    } finally { suBtn.disabled = false; }
+  });
+
+  // ====== ログイン ======
+  const loForm = document.getElementById("login-form");
+  const loBtn  = document.getElementById("lo-btn");
+  const loMsg  = document.getElementById("lo-msg");
+
+  loForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    loMsg.textContent = ""; loMsg.className = "note muted"; loBtn.disabled = true;
+    const email = document.getElementById("lo-email").value.trim();
+    const password = document.getElementById("lo-pass").value;
+    try {
+      const r = await sb.auth.signInWithPassword({ email, password });
+      if (r.error) throw r.error;
+      await ensureProfileExists(r.data.user);
+      loMsg.textContent = "ログイン成功。遷移します…";
+      await waitForSession();              // ★セッション確定待ち
+      redirectAfterLogin();
+    } catch (err) {
+      console.error(err);
+      loMsg.textContent = err?.message || "ログインに失敗しました";
+      loMsg.className = "note err";
+    } finally { loBtn.disabled = false; }
+  });
+
+  // ====== パスワードリセット（完全版） ======
+  document.getElementById("reset-btn").addEventListener("click", async () => {
+    const email = document.getElementById("lo-email").value.trim();
+    if (!email) {
+      loMsg.textContent = "先にメールアドレスを入力してください";
+      loMsg.className = "note err"; return;
+    }
+    const RESET_URL = getResetUrl();
+    if (!RESET_URL) {
+      loMsg.textContent = "本番URLの入力が正しくありません。再度お試しください。";
+      loMsg.className = "note err"; return;
+    }
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: RESET_URL });
+    if (error) {
+      loMsg.textContent = error.message;
+      loMsg.className = "note err";
+    } else {
+      loMsg.textContent = `リセット用メールを送信しました。メール内リンクから「${RESET_URL}」へ遷移します。`;
+      loMsg.className = "note ok";
+    }
+  });
+  </script>
+</body>
+</html>

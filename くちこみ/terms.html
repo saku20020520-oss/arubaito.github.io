@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>利用規約 | アルバイトの口コミサイト</title>
+  <meta name="description" content="アルバイトの口コミサイトの利用規約・免責事項ページです。" />
+  <link rel="icon" href="images/logo.png" />
+  <style>
+    :root{
+      --bg:#fafafa; --panel:#ffffff; --ink:#1d1d1f;
+      --muted:#6b7280; --line:#e5e7eb; --accent:#111827;
+      --maxw:1200px;
+    }
+    *{ box-sizing:border-box; min-width:0; }
+    html,body{ height:100%; }
+    body{
+      margin:0; background:var(--bg); color:var(--ink);
+      font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+      line-height:1.7; text-rendering:optimizeLegibility; -webkit-font-smoothing:antialiased;
+    }
+    a,button{ transition:background .15s ease,border-color .15s ease,box-shadow .15s ease; }
+    a:focus-visible,button:focus-visible{ outline:2px solid #94a3b8; outline-offset:2px; }
+
+    /* ===== Header（トップと統一） ===== */
+    header{ position:sticky; top:0; z-index:10; background:var(--panel); border-bottom:1px solid var(--line); }
+    .header-inner{
+      max-width:var(--maxw); margin:0 auto; padding:14px 16px;
+      display:flex; align-items:center; gap:12px 16px; flex-wrap:wrap; position:relative;
+    }
+    .brand{ padding:10px 16px; border:2px solid var(--ink); border-radius:999px; font-weight:700; letter-spacing:.02em; font-size:clamp(14px,1.4vw + 10px,18px); }
+
+    /* デスクトップ時のナビ */
+    nav#siteNav{ margin-left:auto; display:flex; gap:12px; font-size:14px; flex-wrap:wrap; }
+    nav#siteNav a{ color:var(--ink); text-decoration:none; padding:6px 10px; border-radius:8px; }
+    nav#siteNav a:hover{ background:#f4f4f5; }
+    nav#siteNav .btn{ padding:8px 12px; }
+    .btn{ appearance:none; border:1px solid var(--ink); background:var(--accent); color:#fff; padding:10px 16px; border-radius:10px; cursor:pointer; font-weight:600; }
+    .btn.secondary{ background:#fff; color:var(--ink); border-color:var(--line); }
+
+    /* モバイル専用表示クラス */
+    .only-mobile{ display:none; }
+
+    /* ハンバーガーボタン（デフォ非表示→モバイルで表示） */
+    .menu-btn{
+      display:none; appearance:none; border:1px solid var(--line); background:#fff; color:var(--ink);
+      border-radius:10px; width:44px; height:40px; cursor:pointer;
+      align-items:center; justify-content:center; flex-direction:column; gap:6px;
+    }
+    .menu-btn .bar{
+      width:22px; height:2px; background:var(--ink); display:block; border-radius:1px;
+      transition:transform .2s ease, opacity .2s ease;
+    }
+    /* 開状態（×に変形） */
+    .menu-btn[aria-expanded="true"] .bar:nth-child(1){ transform:translateY(8px) rotate(45deg); }
+    .menu-btn[aria-expanded="true"] .bar:nth-child(2){ opacity:0; }
+    .menu-btn[aria-expanded="true"] .bar:nth-child(3){ transform:translateY(-8px) rotate(-45deg); }
+
+    /* モバイル：ドロップダウン化 */
+    @media (max-width:980px){
+      .menu-btn{ display:inline-flex; }
+      .brand{ order:1; }
+      .menu-btn{ order:2; margin-left:auto; }
+      nav#siteNav{
+        order:3; position:absolute; top:100%; left:0; right:0;
+        background:var(--panel); border-bottom:1px solid var(--line);
+        display:grid; grid-auto-rows:min-content; gap:6px;
+        padding:0 16px; max-height:0; overflow:hidden; transition:max-height .25s ease;
+        margin-left:0;
+      }
+      nav#siteNav.open{ padding:8px 16px 12px; max-height:calc(100vh - 60px); }
+      nav#siteNav a, nav#siteNav .btn{ display:block; width:100%; text-align:left; }
+      nav#siteNav .btn.secondary{ text-align:center; }
+      /* モバイル時のみ表示 */
+      nav#siteNav .only-mobile{ display:block; }
+    }
+
+    /* ===== Layout ===== */
+    .wrap{
+      max-width:var(--maxw); margin:24px auto; padding:0 16px;
+      display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:24px;
+    }
+    @media (max-width:1100px){ .wrap{ grid-template-columns:minmax(0,1fr) 280px; } }
+    @media (max-width:980px){ .wrap{ grid-template-columns:1fr; } }
+
+    /* ===== Main ===== */
+    .hero{ background:var(--panel); border:1px solid var(--line); padding:clamp(16px,2.2vw,20px); border-radius:14px; margin-bottom:20px; }
+    .hero h1{ margin:0 0 4px; font-size:clamp(20px,2.6vw,24px); }
+    .crumb{ color:var(--muted); font-size:13px; }
+    .section{ background:var(--panel); border:1px solid var(--line); padding:20px; border-radius:14px; margin-bottom:18px; }
+    .section h2{ margin:0 0 10px; font-size:18px; }
+    .section h3{ margin:18px 0 8px; font-size:16px; }
+    .note{ color:var(--muted); font-size:13px; }
+
+    .toc{ margin:0; padding-left:18px; line-height:1.9; }
+    .list{ margin:8px 0 0; padding-left:18px; line-height:1.9; }
+    .mono{ font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size:13px; }
+
+    /* ===== Side ===== */
+    .side{ display:grid; gap:16px; align-content:start; grid-auto-rows:max-content; }
+    .panel{ background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px; }
+    .ad{ height:clamp(160px,26vh,260px); display:grid; place-items:center; border:2px dashed #cbd5e1; font-size:clamp(20px,2.6vw,28px); color:#94a3b8; }
+
+    /* ===== Footer ===== */
+    footer{ margin:40px 0 24px; text-align:center; color:var(--muted); font-size:12px; }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">バイトの口コミ～</div>
+
+      <!-- ハンバーガー -->
+      <button id="menuToggle" class="menu-btn" type="button"
+        aria-expanded="false" aria-controls="siteNav" aria-label="メニュー">
+        <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+      </button>
+
+      <nav id="siteNav">
+        <a href="./index.html">ホーム</a>
+        <a href="./review.html">口コミ一覧</a>
+        <a href="./about.html">サイトについて</a>
+        <a href="./terms.html" aria-current="page">利用規約</a>
+        <a href="./privacy.html">プライバシーポリシー</a>
+        <a href="./mailform.html">お問い合わせ</a>
+        <a href="./form.html" class="account">投稿</a>
+        <!-- トップ同様：モバイル時のみ表示する設定リンク -->
+        <a href="./setting.html" id="settingsLink" class="only-mobile">アカウント設定</a>
+        <a href="./account.html" id="accountLink" class="account">アカウント作成</a>
+        <span id="user-chip" style="display:none; padding:6px 10px; border:1px solid var(--line); border-radius:999px; font-size:14px;"></span>
+        <button id="logoutBtn" class="btn secondary" type="button" style="display:none;">ログアウト</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Main -->
+    <article>
+      <section class="hero">
+        <div class="crumb">ホーム / 利用規約</div>
+        <h1>利用規約</h1>
+        <p class="note">制定日：2025年8月11日　最終更新：2025年8月11日</p>
+      </section>
+
+      <!-- 目次 -->
+      <section class="section" id="outline">
+        <h2>目次</h2>
+        <ol class="toc">
+          <li><a href="#tos">第1章 利用条件</a></li>
+          <li><a href="#content">第2章 投稿・口コミの取扱い</a></li>
+          <li><a href="#prohibited">第3章 禁止事項</a></li>
+          <li><a href="#disclaimer">第4章 免責事項</a></li>
+          <li><a href="#ip">第5章 知的財産権</a></li>
+          <li><a href="#service">第6章 サービス変更・停止</a></li>
+          <li><a href="#privacy">第7章 プライバシー</a></li>
+          <li><a href="#legal">第8章 準拠法・裁判管轄</a></li>
+          <li><a href="#modify">第9章 規約の変更</a></li>
+          <li><a href="#contact">第10章 連絡方法</a></li>
+        </ol>
+      </section>
+
+      <!-- 本文 -->
+      <section class="section" id="tos">
+        <h2>第1章 利用条件</h2>
+        <ol class="list">
+          <li>本規約は、「バイトの口コミ」（以下「本サービス」）の利用に関する条件を定めるものです。ユーザーは本規約に同意のうえ利用するものとします。</li>
+          <li>未成年の方は、親権者等の同意を得て利用してください。</li>
+          <li>アカウント登録時に虚偽の情報を登録してはなりません。登録情報に変更があった場合は速やかに更新してください。</li>
+          <li>ログイン情報の管理はユーザーの責任で行い、第三者に譲渡・貸与してはなりません。</li>
+        </ol>
+      </section>
+
+      <section class="section" id="content">
+        <h2>第2章 投稿・口コミの取扱い</h2>
+        <ol class="list">
+          <li>ユーザーは、自己の体験に基づいた真実かつ第三者の権利を侵害しない内容のみを投稿してください。</li>
+          <li>名誉毀損、差別、個人情報（氏名・住所・連絡先・特定可能な画像等）の掲載は禁止します。勤務先を特定し得る情報の扱いには十分ご注意ください。</li>
+          <li>投稿された内容の著作権は投稿者に帰属しますが、当社（本サービス運営者）は、投稿を本サービス内外で表示・翻訳・要約・編集・再配布する非独占的・無償・地域無制限の利用権を有します。</li>
+          <li>当社は、法令・本規約違反または不適切と判断した投稿を、事前の通知なく編集・非表示・削除できるものとします。</li>
+          <li>ユーザーは、自身の投稿に関して第三者との間に紛争が生じた場合、自らの費用と責任で解決するものとし、当社に損害が生じたときはその賠償責任を負います。</li>
+        </ol>
+      </section>
+
+      <section class="section" id="prohibited">
+        <h2>第3章 禁止事項</h2>
+        <ol class="list">
+          <li>虚偽・誤解を招く情報の投稿、評価操作（自作自演・報酬付き投稿・組織的レビュー）</li>
+          <li>個人や企業の名誉・信用を不当に害する行為、脅迫・差別・わいせつ・暴力的表現</li>
+          <li>個人情報・機密情報の開示、第三者の著作権・商標権その他知的財産権の侵害</li>
+          <li>法令・条例・公序良俗に反する行為、反社会的勢力への利益供与</li>
+          <li>本サービスの運営を妨げる行為（過度なアクセス、スクレイピング、リバースエンジニアリング等）</li>
+        </ol>
+      </section>
+
+      <section class="section" id="disclaimer">
+        <h2>第4章 免責事項</h2>
+        <ol class="list">
+          <li>本サービスに掲載される情報はユーザーの投稿に基づき提供されます。当社は内容の正確性・最新性・有用性等を保証しません。</li>
+          <li>ユーザー間、またはユーザーと第三者との間で生じたトラブルについて、当社は一切の責任を負いません。</li>
+          <li>通信回線やシステム障害、天災地変、メンテナンス等により生じた損害について、当社は一切の責任を負いません。</li>
+          <li>当社の責に帰すべき事由により損害が発生した場合であっても、当社の責任は過去12か月にユーザーが当社に支払った対価（無償の場合は0円）を上限とします。</li>
+        </ol>
+      </section>
+
+      <section class="section" id="ip">
+        <h2>第5章 知的財産権</h2>
+        <p>本サービスに関するプログラム、デザイン、ロゴ、データベース等の権利は当社または正当な権利者に帰属します。無断複製・転載・二次利用を禁止します。</p>
+      </section>
+
+      <section class="section" id="service">
+        <h2>第6章 サービスの変更・停止</h2>
+        <p>当社は、事前の通知なく本サービスの全部または一部を変更・中断・終了することができます。これによりユーザーに生じた損害について、当社は責任を負いません。</p>
+      </section>
+
+      <section class="section" id="privacy">
+        <h2>第7章 プライバシー</h2>
+        <p>当社の個人情報の取扱いは、<a href="./privacy.html">プライバシーポリシー</a>に従います。アカウント情報および投稿データは、適切なアクセス制御（RLS等）と技術的安全管理措置のもとで取り扱います。</p>
+      </section>
+
+      <section class="section" id="legal">
+        <h2>第8章 準拠法・裁判管轄</h2>
+        <p>本規約は日本法を準拠法とし、本サービスに関して紛争が生じた場合、当社の所在地を管轄する地方裁判所を第一審の専属的合意管轄裁判所とします。</p>
+      </section>
+
+      <section class="section" id="modify">
+        <h2>第9章 規約の変更</h2>
+        <p>当社は、必要に応じて本規約を変更できます。重要な変更を行う場合は、本サービス上で事前に告知します。変更後にユーザーが本サービスを利用した場合、変更に同意したものとみなします。</p>
+      </section>
+
+      <section class="section" id="contact">
+        <h2>第10章 連絡方法</h2>
+        <p>本規約に関するお問い合わせは、<a href="./mailform.html">お問い合わせフォーム</a>よりご連絡ください。</p>
+        <p class="note mono">運営名：バイトの口コミ（試作）</p>
+      </section>
+    </article>
+
+    <!-- 右サイド（動的） -->
+    <aside class="side">
+      <div class="panel ad">広告</div>
+
+      <div class="panel">
+        <h3 style="margin:0 0 8px;font-size:16px">カテゴリ別</h3>
+        <ul id="catList" class="list"></ul>
+      </div>
+
+      <div class="panel">
+        <h3 style="margin:0 0 8px;font-size:16px">都道府県別</h3>
+        <ul id="prefList" class="list" style="columns:2;gap:12px"></ul>
+      </div>
+    </aside>
+  </main>
+
+  <footer>© 2025 バイトの口コミ（試作）</footer>
+
+  <!-- Supabase（ヘッダーのログイン表示・ログアウト & サイドバー動的読込） -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" crossorigin="anonymous"></script>
+  <script>
+    (async () => {
+      const SUPABASE_URL = "https://cpxnvednnwuovkzzyvmh.supabase.co";
+      const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNweG52ZWRubnd1b3Zrenp5dm1oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTE1MzQ5MTksImV4cCI6MjA2NzExMDkxOX0.0-L8ggHVxQtMzEREMOqf7BOTRP2oBIJJtjE2tmnwmdk";
+      const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+      });
+
+      const PROJECT_REF = (new URL(SUPABASE_URL).host.split(".")[0]) || "cpxnvednnwuovkzzyvmh";
+
+      const userChip     = document.getElementById('user-chip');
+      const logoutBtn    = document.getElementById('logoutBtn');
+      const accountLink  = document.getElementById('accountLink');
+      const settingsLink = document.getElementById('settingsLink');
+
+      /* ===== ハンバーガー（トップ同等） ===== */
+      const menuBtn  = document.getElementById('menuToggle');
+      const siteNav  = document.getElementById('siteNav');
+
+      function closeMenu(){
+        if (!siteNav) return;
+        siteNav.classList.remove('open');
+        if (menuBtn) menuBtn.setAttribute('aria-expanded','false');
+      }
+      function toggleMenu(){
+        if (!siteNav) return;
+        const willOpen = !siteNav.classList.contains('open');
+        siteNav.classList.toggle('open', willOpen);
+        if (menuBtn) menuBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      }
+      menuBtn?.addEventListener('click', (e)=>{ e.stopPropagation(); toggleMenu(); });
+      // 外側クリック/ESC/リサイズで閉じる
+      document.addEventListener('click', (e)=>{
+        if (!siteNav || !siteNav.classList.contains('open')) return;
+        const withinMenu = siteNav.contains(e.target);
+        const withinBtn  = menuBtn && menuBtn.contains(e.target);
+        if (!withinMenu && !withinBtn) closeMenu();
+      });
+      document.addEventListener('keydown', (e)=>{ if (e.key === 'Escape') closeMenu(); });
+      window.addEventListener('resize', ()=>{ if (window.matchMedia('(min-width: 981px)').matches) closeMenu(); });
+      // メニュー内のリンク/ボタンで閉じる
+      siteNav?.addEventListener('click', (e) => {
+        const t = e.target;
+        if (t && (t.closest('a') || t.closest('button'))) closeMenu();
+      });
+
+      // ===== セッション表示 =====
+      const displayNameFrom = (user, profile) => {
+        const emailLocal = (user?.email || '').split('@')[0];
+        return (profile?.nickname || profile?.name || emailLocal || 'ゲスト');
+      };
+      function setLoggedOutUI(){
+        userChip.style.display='none';
+        logoutBtn.style.display='none';
+        if(accountLink)  accountLink.style.display='';
+        if(settingsLink) settingsLink.style.display='none'; // モバイル設定リンクは未ログインでは隠す
+      }
+      function setLoggedInUI(name){
+        userChip.textContent = `${name} 様（ログイン中）`;
+        userChip.style.display='inline-block';
+        logoutBtn.style.display='inline-block';
+        if(accountLink)  accountLink.style.display='none';
+        if(settingsLink) settingsLink.style.display='';      // ログイン時に表示（CSSでモバイルのみ可視化）
+      }
+
+      async function showSession(){
+        const { data:{ session } } = await sb.auth.getSession();
+        if(!session) return setLoggedOutUI();
+        const user = session.user;
+        let prof = null;
+        try{
+          const { data:row } = await sb.from('profiles').select('nickname,name').eq('id', user.id).maybeSingle();
+          prof = row || null;
+        }catch(_){}
+        setLoggedInUI(displayNameFrom(user, prof));
+      }
+
+      // ===== 右カラム（動的） =====
+      const PREFS = ["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
+      const CAT_LABEL = { retail:'小売', food:'飲食', education:'塾・教育', logistics:'物流', other:'その他' };
+      const escapeHtml = (s)=> (s??'').toString().replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+
+      async function loadSideLists(){
+        // カテゴリ別
+        try{
+          const { data:cats, error:e1 } = await sb.from('v_category_counts').select('*');
+          const el = document.getElementById('catList');
+          if(e1){ el.innerHTML = '<li class="note">読み込み失敗</li>'; }
+          else{
+            const html = (cats||[])
+              .map(c => `<li><a href="./review.html?category=${encodeURIComponent(c.category)}">${escapeHtml(CAT_LABEL[c.category] || c.category)}（${c.cnt}）</a></li>`)
+              .join('');
+            el.innerHTML = html || '<li class="note">データなし</li>';
+          }
+        }catch(_){
+          document.getElementById('catList').innerHTML = '<li class="note">読み込み失敗</li>';
+        }
+
+        // 都道府県別
+        try{
+          const { data:prefs, error:e2 } = await sb.from('v_pref_counts').select('*');
+          const el2 = document.getElementById('prefList');
+          if(e2){ el2.innerHTML = '<li class="note">読み込み失敗</li>'; }
+          else{
+            const html2 = (prefs||[])
+              .sort((a,b)=>(a.prefecture_code||0)-(b.prefecture_code||0))
+              .map(p=>{
+                const name = PREFS[(p.prefecture_code||1)-1] || String(p.prefecture_code||'');
+                return `<li><a href="./review.html?pref=${encodeURIComponent(p.prefecture_code)}">${escapeHtml(name)}（${p.cnt}）</a></li>`;
+              }).join('');
+            el2.innerHTML = html2 || '<li class="note">データなし</li>';
+          }
+        }catch(_){
+          document.getElementById('prefList').innerHTML = '<li class="note">読み込み失敗</li>';
+        }
+      }
+
+      // ===== 起動時処理 =====
+      await showSession();
+      await loadSideLists();
+
+      // ログイン状態変化（必要なら再読込）
+      sb.auth.onAuthStateChange(async()=>{ await showSession(); await loadSideLists(); });
+
+      // ===== ログアウト（即時UI反映＋ストレージ掃除） =====
+      function purgeAuthStorage(){
+        try{
+          const prefixes=[`sb-${PROJECT_REF}-auth-token`, `sb-${PROJECT_REF}-auth-token.`];
+          [localStorage,sessionStorage].forEach(store=>{
+            if(!store) return;
+            for(let i=store.length-1;i>=0;i--){
+              const k=store.key(i);
+              if(k && prefixes.some(p=>k.startsWith(p))) store.removeItem(k);
+            }
+            store.removeItem('supabase.auth.token');
+          });
+          document.cookie='sb-access-token=; Max-Age=0; path=/';
+          document.cookie='sb-refresh-token=; Max-Age=0; path=/';
+        }catch(_){}
+      }
+      const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
+      const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]);
+
+      logoutBtn.addEventListener('click', async ()=>{
+        if(logoutBtn.dataset.busy==='1') return;
+        logoutBtn.dataset.busy='1';
+        const old=logoutBtn.textContent; logoutBtn.textContent='ログアウト中…'; logoutBtn.disabled=true;
+        try{
+          setLoggedOutUI();
+          try{ await Promise.race([sb.auth.signOut({scope:'local'}), sleep(500)]);}catch(_){}
+          purgeAuthStorage();
+          (async()=>{ try{ await withTimeout(sb.auth.signOut({scope:'global'}), 2500);}catch(_){}})();
+          await sleep(200); await showSession(); await loadSideLists();
+        }finally{
+          logoutBtn.textContent=old; logoutBtn.disabled=false; logoutBtn.dataset.busy='0';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
+

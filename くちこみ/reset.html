@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>パスワード再設定</title>
+<style>
+  :root{ --bg:#f5f7fb; --card:#ffffff; --ink:#111827; --line:#e5e7eb;
+         --accent:#3b82f6; --ok:#10b981; --err:#ef4444; --muted:#6b7280; }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+    background:var(--bg); color:var(--ink); min-height:100vh; display:grid; place-items:center; padding:24px;
+  }
+  .card{ width:100%; max-width:520px; background:var(--card); border:1px solid var(--line);
+         border-radius:16px; padding:24px; box-shadow:0 10px 30px rgba(0,0,0,.12); }
+  h2{margin:0 0 12px; font-size:22px}
+  label{display:block; margin-top:12px; font-weight:700}
+  input,button{ width:100%; padding:12px 14px; border-radius:10px; border:1px solid var(--line); background:#fff; font-size:16px; }
+  input:focus{outline:none; border-color:#cbd5e1; box-shadow:0 0 0 4px rgba(17,24,39,.08)}
+  .btn{margin-top:16px; background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700; cursor:pointer}
+  .note{font-size:13px; margin-top:8px; color:var(--muted)}
+  .ok{color:var(--ok)} .err{color:var(--err)}
+  .link{display:inline-block; margin-top:12px; font-size:14px}
+</style>
+</head>
+<body>
+  <div class="card">
+    <h2>パスワード再設定</h2>
+    <div id="status" class="note">メールのリンクから遷移しましたか？</div>
+
+    <form id="pw-form" style="display:none">
+      <label>新しいパスワード
+        <input id="pw1" type="password" minlength="8" required />
+      </label>
+      <label>確認
+        <input id="pw2" type="password" minlength="8" required />
+      </label>
+      <button class="btn" type="submit">更新する</button>
+      <div id="msg" class="note"></div>
+      <!-- ★ 絶対URLに同期 -->
+      <a id="login-link" href="/account.html" class="link">ログインページへ戻る</a>
+    </form>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+  // ====== 設定 ======
+  const SUPABASE_URL = "https://cpxnvednnwuovkzzyvmh.supabase.co";
+  const SUPABASE_ANON_KEY =
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNweG52ZWRubnd1b3Zrenp5dm1oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTE1MzQ5MTksImV4cCI6MjA2NzExMDkxOX0.0-L8ggHVxQtMzEREMOqf7BOTRP2oBIJJtjE2tmnwmdk";
+
+  // ★ デプロイ先に自動追従（本番／プレビューどちらでもOK）
+  const SITE_ORIGIN = location.origin;
+  const LOGIN_URL = new URL("/account.html", SITE_ORIGIN).href;
+
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const statusEl = document.getElementById('status');
+  const form = document.getElementById('pw-form');
+  const msg = document.getElementById('msg');
+  document.getElementById('login-link').setAttribute('href', LOGIN_URL);
+
+  // --- URLからトークン/コードを取り出す（search と hash の両方を見る） ---
+  function getParams() {
+    const search = new URLSearchParams(location.search);
+    const hash = new URLSearchParams(location.hash.startsWith('#') ? location.hash.slice(1) : location.hash);
+    return {
+      code: search.get('code') || hash.get('code') || null,
+      access_token: hash.get('access_token') || null,
+      refresh_token: hash.get('refresh_token') || null,
+      type: search.get('type') || hash.get('type') || null
+    };
+  }
+
+  // --- URLをきれいに（トークン類を消す） ---
+  function cleanUrl() {
+    const url = new URL(location.href);
+    url.searchParams.delete('code');
+    url.hash = '';
+    history.replaceState({}, '', url);
+  }
+
+  // --- セッション確立（?code= か #tokens のどちらでもOK） ---
+  async function ensureSession() {
+    const p = getParams();
+
+    // 1) PKCE: ?code=xxxxx がある場合はコード交換
+    if (p.code) {
+      const { error } = await sb.auth.exchangeCodeForSession(p.code);
+      if (error) return { error };
+      cleanUrl();
+      return await sb.auth.getSession();
+    }
+
+    // 2) 旧来: #access_token & #refresh_token がある場合は setSession
+    if (p.access_token && p.refresh_token) {
+      const { error } = await sb.auth.setSession({
+        access_token: p.access_token,
+        refresh_token: p.refresh_token
+      });
+      if (error) return { error };
+      cleanUrl();
+      return await sb.auth.getSession();
+    }
+
+    // 3) SDKの自動処理を待ってから確認（implicit flowの自動拾い上げ）
+    await new Promise(r => setTimeout(r, 0));
+    return await sb.auth.getSession();
+  }
+
+  (async () => {
+    const sess = await ensureSession();
+    if (!sess || !sess.data || !sess.data.session) {
+      statusEl.textContent = 'リンクが無効か期限切れです。もう一度リセットを実行してください。';
+      statusEl.className = 'note err';
+      return;
+    }
+    statusEl.textContent = '新しいパスワードを入力してください。';
+    statusEl.className = 'note';
+    form.style.display = 'block';
+  })();
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    msg.textContent = '';
+
+    const p1 = document.getElementById('pw1').value;
+    const p2 = document.getElementById('pw2').value;
+    if (p1 !== p2) {
+      msg.textContent = 'パスワードが一致しません。';
+      msg.className = 'note err';
+      return;
+    }
+
+    const { error } = await sb.auth.updateUser({ password: p1 });
+    if (error) {
+      msg.textContent = error.message;
+      msg.className = 'note err';
+      return;
+    }
+
+    msg.textContent = 'パスワードを更新しました。ログインページへ移動します…';
+    msg.className = 'note ok';
+
+    setTimeout(async () => {
+      try { await sb.auth.signOut(); } catch {}
+      location.assign(LOGIN_URL); // ★ 絶対URLで404回避
+    }, 1200);
+  });
+  </script>
+</body>
+</html>

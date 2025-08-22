@@ -1,0 +1,506 @@
+<!-- index.html（完全版｜検索=ピン刺し済み投稿のみ・部分一致／青地図Fix強化／0,0＆日本域外ピン無視／URL引き継ぎの安全化／最新口コミ3件／ログアウト即時反映｜※地図クリックでの手動ピン設置は無効化） -->
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light">
+  <title>アルバイトの口コミサイト</title>
+  <link rel="icon" href="images/logo.png" />
+  <style>
+    :root { --bg:#fafafa; --panel:#fff; --ink:#1d1d1f; --muted:#6b7280; --line:#e5e7eb; --accent:#111827; --maxw:1200px; }
+    *{ box-sizing:border-box; min-width:0; }
+    html,body{ height:100%; }
+    body{ margin:0; background:var(--bg); color:var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      line-height:1.6; text-rendering:optimizeLegibility; -webkit-font-smoothing:antialiased; }
+    a,button{ transition:background .15s ease, border-color .15s ease, box-shadow .15s ease; }
+    a:focus-visible,button:focus-visible{ outline:2px solid #94a3b8; outline-offset:2px; }
+    .muted{ color:var(--muted); font-size:14px; }
+
+    header{ position:sticky; top:0; z-index:10; background:var(--panel); border-bottom:1px solid var(--line); }
+    .header-inner{ max-width:var(--maxw); margin:0 auto; padding:14px 16px; display:flex; align-items:center; gap:12px 16px; flex-wrap:wrap; position:relative; }
+    .brand{ padding:10px 16px; border:2px solid var(--ink); border-radius:999px; font-weight:700; letter-spacing:.02em; font-size: clamp(14px, 1.4vw + 10px, 18px); }
+    nav#siteNav{ margin-left:auto; display:flex; gap:12px; font-size:14px; flex-wrap:wrap; }
+    nav#siteNav a{ color:var(--ink); text-decoration:none; padding:6px 10px; border-radius:8px; }
+    nav#siteNav a:hover{ background:#f4f4f5; }
+    nav#siteNav .btn{ padding:8px 12px; }
+    .only-mobile{ display:none; }
+
+    .menu-btn{ display:none; appearance:none; border:1px solid var(--line); background:#fff; color:var(--ink);
+      border-radius:10px; width:44px; height:40px; cursor:pointer; align-items:center; justify-content:center; gap:6px; }
+    .menu-btn .bar{ width:22px; height:2px; background:var(--ink); display:block; border-radius:1px; transition:transform .2s ease, opacity .2s ease; }
+    .menu-btn[aria-expanded="true"] .bar:nth-child(1){ transform:translateY(8px) rotate(45deg); }
+    .menu-btn[aria-expanded="true"] .bar:nth-child(2){ opacity:0; }
+    .menu-btn[aria-expanded="true"] .bar:nth-child(3){ transform:translateY(-8px) rotate(-45deg); }
+    @media (max-width:980px){
+      .menu-btn{ display:inline-flex; flex-direction: column; }
+      .brand{ order:1; }
+      .menu-btn{ order:2; margin-left:auto; }
+      nav#siteNav{
+        order:3; position:absolute; top:100%; left:0; right:0;
+        background:var(--panel); border-bottom:1px solid var(--line);
+        display:grid; grid-auto-rows:min-content; gap:6px;
+        padding:0 16px; max-height:0; overflow:hidden; transition:max-height .25s ease; margin-left:0;
+      }
+      nav#siteNav.open{ padding:8px 16px 12px; max-height:calc(100vh - 60px); }
+      nav#siteNav a, nav#siteNav .btn{ display:block; width:100%; text-align:left; }
+      nav#siteNav .btn.secondary{ text-align:center; }
+      nav#siteNav .only-mobile{ display:block; }
+    }
+
+    .wrap{ max-width:var(--maxw); margin:24px auto; padding:0 16px; display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:24px; }
+    @media (max-width:1100px){ .wrap{ grid-template-columns:1fr; } }
+
+    .hero{ background:var(--panel); display:none; border:1px solid var(--line); padding:clamp(16px,2.2vw,20px); border-radius:14px; margin-bottom:30px; }
+    .hero h1{ margin:0; font-size:clamp(18px,2.6vw,22px); }
+    .search-row{ display:grid; grid-template-columns:1fr auto; gap:10px; margin-top:8px; }
+    .search-row input[type="text"]{ width:100%; padding:12px 14px; border:1px solid var(--line); border-radius:10px; font-size:16px; }
+    .btn{ appearance:none; border:1px solid var(--ink); background:var(--accent); color:#fff; padding:10px 16px; border-radius:10px; cursor:pointer; font-weight:600; }
+    .btn.secondary{ background:#fff; color:var(--ink); border-color:var(--line); }
+    @media (max-width:560px){ .search-row{ grid-template-columns:1fr; } .search-row .btn{ width:100%; } }
+
+    .section{ background:var(--panel); border:1px solid var(--line); padding:18px; border-radius:14px; margin-bottom:30px; }
+    .section h2{ margin:0 0 10px; font-size:18px; }
+
+    .reviews{ display:grid; gap:12px; }
+    .review{ display:block; border:1px dashed #cfd4dc; border-radius:12px; padding:14px; background:#fcfcfd; color:inherit; text-decoration:none; }
+    .review:hover{ background:#f8fafc; }
+    .review .head{ display:flex; justify-content:space-between; gap:10px; align-items:flex-start; flex-wrap:wrap; }
+    .review .title{ font-weight:700; }
+    .review .badges{ margin-top:6px; display:flex; flex-wrap:wrap; gap:6px; }
+    .badge{ display:inline-block; padding:2px 8px; border:1px solid var(--line); border-radius:999px; font-size:12px; color:var(--muted); background:#fff; }
+    .review .row{ display:flex; flex-wrap:wrap; gap:8px 10px; margin-top:8px; align-items:center; }
+    .chip{ display:inline-flex; align-items:center; gap:6px; padding:4px 8px; border:1px solid var(--line); border-radius:10px; background:#fff; font-size:12px; color:#374151; }
+    .chip b{ font-variant-numeric:tabular-nums; }
+    .chip .dot{ width:8px; height:8px; border-radius:999px; background:#d1d5db; display:inline-block; }
+    .snippet{ margin-top:8px; color:var(--muted); }
+    .review .meta{ color:var(--muted); font-size:13px; }
+
+    .map-wrap{ background:var(--panel); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+    .map-toolbar{ display:flex; align-items:center; justify-content:space-between; padding:10px 12px; border-bottom:1px solid var(--line); gap:8px; flex-wrap:wrap; }
+    .zoom{ display:inline-flex; gap:8px; }
+    .zoom button{ width:36px; height:36px; border-radius:8px; border:1px solid var(--line); background:#fff; font-size:18px; cursor:pointer; }
+    .map-canvas{ height:clamp(240px,40vh,420px); position:relative; }
+    #leafletMap{ position:absolute; inset:0; }
+    .map-hint{ position:absolute; left:12px; bottom:12px; background:rgba(255,255,255,.9); border:1px solid var(--line); border-radius:10px; padding:6px 10px; font-size:12px; color:#334155; }
+    .map-toast{ position:absolute; right:12px; bottom:12px; background:#111827; color:#fff; padding:8px 10px; border-radius:10px; font-size:12px; opacity:0; transform:translateY(6px); transition:all .2s ease; }
+    .map-toast.show{ opacity:1; transform:none; }
+
+    .side{ display:grid; gap:16px; }
+    .panel{ background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px; }
+    .ad{ height:clamp(160px,26vh,260px); display:grid; place-items:center; border:2px dashed #cbd5e1; font-size:clamp(20px,2.6vw,28px); color:#94a3b8; }
+    .list{ margin:8px 0 0; padding-left:18px; line-height:1.8; color:var(--ink); }
+
+    footer{ margin:40px 0 24px; text-align:center; color:var(--muted); font-size:12px; }
+
+    /* —— 青地図 完全対策（強化）—— */
+    .leaflet-container{ filter:none !important; -webkit-filter:none !important; mix-blend-mode:normal !important;
+      background:#fff !important; isolation:isolate; }
+    .leaflet-container img.leaflet-image-layer,
+    .leaflet-container .leaflet-tile,
+    .leaflet-pane .leaflet-layer{
+      filter:none !important;
+      -webkit-filter:none !important;
+      mix-blend-mode:normal !important;
+    }
+  </style>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">バイトの口コミ～</div>
+      <button id="menuToggle" class="menu-btn" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="メニュー">
+        <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+      </button>
+      <nav id="siteNav">
+        <a href="./index.html" aria-current="page">ホーム</a>
+        <a href="./review.html">口コミ一覧</a>
+        <a href="./about.html">サイトについて</a>
+        <a href="./terms.html">利用規約</a>
+        <a href="./privacy.html">プライバシーポリシー</a>
+        <a href="./mailform.html">お問い合わせ</a>
+        <a href="./form.html" class="account">投稿</a>
+        <a href="./setting.html" id="settingsLink" class="only-mobile">アカウント設定</a>
+        <a href="./account.html" id="accountLink" class="account">アカウント作成</a>
+        <span id="user-chip" style="display:none; padding:6px 10px; border:1px solid var(--line); border-radius:999px; font-size:14px;"></span>
+        <button id="logoutBtn" class="btn secondary" type="button" style="display:none;">ログアウト</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div>
+      <section class="hero">
+        <h1>アルバイトの口コミサイト</h1>
+        <div class="search-row">
+          <input id="kw" type="text" placeholder="キーワード検索" />
+          <button class="btn" id="kwSearchBtn">検索</button>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="latest-heading">
+        <div style="display:flex; margin-bottom:20px; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+          <h2 id="latest-heading">最新の口コミ</h2>
+          <button class="btn secondary" id="postBtn">投稿はこちら</button>
+        </div>
+        <div class="reviews" id="latestReviews" data-empty-message="まだ口コミがありません。最初の1件を投稿してみませんか？">
+          <div class="review muted">読み込み中…</div>
+        </div>
+      </section>
+
+      <!-- 地図検索 -->
+      <section class="map-wrap" id="mapSearch">
+        <div class="map-toolbar">
+          <div class="zoom">
+            <button id="zoomIn" aria-label="拡大">＋</button>
+            <button id="zoomOut" aria-label="縮小">－</button>
+          </div>
+          <div style="display:flex; gap:10px; align-items:center; flex:1 1 auto; min-width:200px;">
+            <input id="mapKw" type="text" placeholder="店名（部分一致）または住所（部分一致）" style="padding:8px 10px; border:1px solid var(--line); border-radius:8px; width:90%;" />
+            <button class="btn" id="mapSearchBtn">検索</button>
+          </div>
+        </div>
+        <div class="map-canvas">
+          <div id="leafletMap" role="application" aria-label="地図検索"></div>
+          <div class="map-hint">投稿ピンのみ表示（地図クリックではピンを設置しません）</div>
+          <div class="map-toast" id="mapToast" role="status" aria-live="polite"></div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="side" aria-label="サイドバー">
+      <div class="panel ad">広告</div>
+      <div class="panel">
+        <h3 style="margin:0 0 8px; font-size:16px;">カテゴリ別</h3>
+        <ul id="catList" class="list"></ul>
+      </div>
+      <div class="panel">
+        <h3 style="margin:0 0 8px; font-size:16px;">都道府県別</h3>
+        <ul id="prefList" class="list" style="columns:2; gap:12px;"></ul>
+      </div>
+    </aside>
+  </main>
+
+  <footer>© 2025 バイトの口コミ（試作）</footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" crossorigin="anonymous"></script>
+  <script>
+  (async () => {
+    const SUPABASE_URL = "https://cpxnvednnwuovkzzyvmh.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNweG52ZWRubnd1b3Zrenp5dm1oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTE1MzQ5MTksImV4cCI6MjA2NzExMDkxOX0.0-L8ggHVxQtMzEREMOqf7BOTRP2oBIJJtjE2tmnwmdk";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
+    const PROJECT_REF = (new URL(SUPABASE_URL).host.split(".")[0]) || "cpxnvednnwuovkzzyvmh";
+
+    const $ = (s, r=document)=>r.querySelector(s);
+    const toast = (msg)=>{ const t=$('#mapToast'); if(!t) return; t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1400); };
+    const escapeHtml = (s)=> (s||'').toString().replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    const PREFS = ["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
+
+    /* ===== ヘッダー（ログインUI） ===== */
+    const userChip=$('#user-chip'), logoutBtn=$('#logoutBtn'), accountLink=$('#accountLink'), settingsLink=$('#settingsLink');
+
+    const displayNameFrom=(user, profile)=> (profile?.nickname || profile?.name || (user?.email||'').split('@')[0] || 'ゲスト');
+    function setLoggedOutUI(){ if(userChip) userChip.style.display='none'; if(logoutBtn) logoutBtn.style.display='none'; if(accountLink) accountLink.style.display=''; if(settingsLink) settingsLink.style.display='none'; }
+    function setLoggedInUI(name){ if(userChip){ userChip.textContent=`${name} 様（ログイン中）`; userChip.style.display='inline-block'; } if(logoutBtn) logoutBtn.style.display='inline-block'; if(accountLink) accountLink.style.display='none'; if(settingsLink) settingsLink.style.display=''; }
+
+    async function showSession(){
+      const { data:{ session } } = await sb.auth.getSession();
+      if(!session){ setLoggedOutUI(); return; }
+      const user=session.user;
+      let prof=null; try{ const { data:row } = await sb.from('profiles').select('nickname,name').eq('id', user.id).maybeSingle(); prof=row||null; }catch(_){}
+      setLoggedInUI(displayNameFrom(user, prof));
+    }
+    await showSession();
+    sb.auth.onAuthStateChange(async()=>{ await showSession(); });
+
+    /* ===== ナビ（モバイル） ===== */
+    const menuBtn=$('#menuToggle'), siteNav=$('#siteNav');
+    function closeMenu(){ if(!siteNav) return; siteNav.classList.remove('open'); if(menuBtn) menuBtn.setAttribute('aria-expanded','false'); }
+    function toggleMenu(){ if(!siteNav) return; const willOpen=!siteNav.classList.contains('open'); siteNav.classList.toggle('open', willOpen); if(menuBtn) menuBtn.setAttribute('aria-expanded', willOpen?'true':'false'); }
+    menuBtn && menuBtn.addEventListener('click', (e)=>{ e.stopPropagation(); toggleMenu(); });
+    document.addEventListener('click', (e)=>{ if(siteNav?.classList.contains('open')){ const within=siteNav.contains(e.target)||menuBtn.contains(e.target); if(!within) closeMenu(); }});
+    document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') closeMenu(); });
+    window.addEventListener('resize', ()=>{ if(window.matchMedia('(min-width: 981px)').matches) closeMenu(); });
+    siteNav && siteNav.addEventListener('click', (e)=>{ const t=e.target; if(t && (t.closest('a')||t.closest('button'))) closeMenu(); });
+
+    /* ===== ログアウト（即時UI＋ストレージ掃除） ===== */
+    function purgeAuthStorage(){
+      try{
+        const prefixes=[`sb-${PROJECT_REF}-auth-token`, `sb-${PROJECT_REF}-auth-token.`];
+        [localStorage,sessionStorage].forEach(store=>{
+          if(!store) return;
+          for(let i=store.length-1;i>=0;i--){ const k=store.key(i); if(k && prefixes.some(p=>k.startsWith(p))) store.removeItem(k); }
+          store.removeItem('supabase.auth.token');
+        });
+        document.cookie='sb-access-token=; Max-Age=0; path=/';
+        document.cookie='sb-refresh-token=; Max-Age=0; path=/';
+      }catch(_){}
+    }
+    const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
+    const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]);
+    if(logoutBtn){
+      logoutBtn.addEventListener('click', async ()=>{
+        if(logoutBtn.dataset.busy==='1') return;
+        logoutBtn.dataset.busy='1';
+        const old=logoutBtn.textContent; logoutBtn.textContent='ログアウト中…'; logoutBtn.disabled=true;
+        try{
+          setLoggedOutUI();                                    // 体感を速く
+          try{ await Promise.race([sb.auth.signOut({scope:'local'}), sleep(500)]);}catch(_){}
+          purgeAuthStorage();
+          (async()=>{ try{ await withTimeout(sb.auth.signOut({scope:'global'}), 2500);}catch(_){}})();
+          await sleep(200); await showSession();
+        }finally{
+          logoutBtn.textContent=old; logoutBtn.disabled=false; logoutBtn.dataset.busy='0';
+        }
+      });
+    }
+
+    /* ===== 最新口コミ ===== */
+    const latestEl = $('#latestReviews');
+    const toNum=(x)=> typeof x==='number' ? x : Number(x);
+    const truncate=(s,n=120)=> (s||'').toString().length>n ? (s||'').toString().slice(0,n)+'…' : (s||'').toString();
+    const fmtDate=(iso)=>{ if(!iso) return ''; const d=new Date(iso); return `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`; };
+    async function loadLatestReviews(limit=3){
+      if(!latestEl) return;
+      latestEl.innerHTML='<div class="review muted" aria-busy="true">読み込み中…</div>';
+      const { data, error } = await sb.from('reviews').select('*').eq('published',true).order('created_at',{ascending:false}).limit(limit);
+      if(error){ latestEl.innerHTML=`<div class="review">読み込みに失敗：${escapeHtml(error.message)}</div>`; return; }
+      if(!data?.length){ latestEl.innerHTML=`<div class="review">${escapeHtml(latestEl.dataset.emptyMessage||'まだ口コミがありません')}</div>`; return; }
+
+      const uniqKeyMap=new Map(), statsMap=new Map(), qCountMap=new Map();
+      const detectIdCol=(r)=>(r.shop_id??null)!==null?'shop_id':(r.store_id??null)!==null?'store_id':(r.company_id??null)!==null?'company_id':null;
+      const detectNameCol=(r)=> r.shop_name??r.store_name??r.company??r.company_name ? (r.shop_name?'shop_name':r.store_name?'store_name':r.company?'company':'company_name') : null;
+      const toKey=(r)=>{ const idCol=detectIdCol(r); if(idCol) return {key:`${idCol}:${r[idCol]}`, col:idCol, val:r[idCol]}; const nameCol=detectNameCol(r); const val=nameCol?(r[nameCol]||'').trim():''; return (nameCol && val)?{key:`${nameCol}:${val}`, col:nameCol, val}:null; };
+      for(const r of data){ const k=toKey(r); if(k && !uniqKeyMap.has(k.key)) uniqKeyMap.set(k.key,k); }
+
+      await Promise.all([
+        ...[...uniqKeyMap.values()].map(async ({col,val,key})=>{
+          try{
+            const cnt = (await sb.from('reviews').select('id',{count:'exact',head:true}).eq(col,val).eq('published',true)).count ?? null;
+            const { data: avgRow } = await sb.from('reviews').select('avg_rating:avg(rating)').eq(col,val).eq('published',true).limit(1).maybeSingle();
+            statsMap.set(key,{count:cnt, avg:avgRow?.avg_rating??null});
+          }catch{ statsMap.set(key,{count:null,avg:null}); }
+        }),
+        ...data.map(async (r)=>{
+          const id=r.id??r.review_id; if(!id) return;
+          try{ const { count } = await sb.from('review_questions').select('id',{count:'exact',head:true}).eq('review_id',id).eq('is_published',true); qCountMap.set(id, count??0); }
+          catch{ qCountMap.set(id,0); }
+        })
+      ]);
+
+      latestEl.innerHTML='';
+      for(const r of data){
+        const id=r.id??r.review_id;
+        const name=r.store_name??r.shop_name??r.company??r.company_name??'（店舗名不明）';
+        const prefName=r.prefecture??r.pref??r.region??'';
+        const jobRole=r.job_role||r.role||'';
+        const category=({retail:'小売',food:'飲食',education:'塾・教育',logistics:'物流',other:'その他'}[r.category])||r.category||'';
+        const xs=[toNum(r.pay_rating),toNum(r.human_relations_rating),toNum(r.time_off_rating),toNum(r.growth_rating)].filter(n=>Number.isFinite(n));
+        const a=xs.length? Math.round((xs.reduce((a,b)=>a+b,0)/xs.length)*10)/10 : null;
+        const payR=toNum(r.pay_rating), humanR=toNum(r.human_relations_rating), offR=toNum(r.time_off_rating), growthR=toNum(r.growth_rating);
+        const k=toKey(r); const st=k?(statsMap.get(k.key)||{}):{};
+        const storeAvgTxt=(typeof st.avg==='number' && isFinite(st.avg))? `店舗平均★${Number(st.avg).toFixed(1)}` : '';
+        const storeCntTxt=(typeof st.count==='number' && st.count>=0)? `${st.count}件` : '';
+        const snippet=(r.body??r.content??r.review_text??'').toString();
+
+        const aEl=document.createElement('a'); aEl.className='review'; aEl.href=`./review_detail.html?id=${encodeURIComponent(id)}`;
+        aEl.innerHTML=`
+          <div class="head"><div class="title">${escapeHtml(name)}</div><div class="meta">${fmtDate(r.created_at||r.inserted_at)}</div></div>
+          <div class="badges">
+            ${prefName?`<span class="badge">${escapeHtml(prefName)}</span>`:''}
+            ${jobRole?`<span class="badge">${escapeHtml(jobRole)}</span>`:''}
+            ${category?`<span class="badge">${escapeHtml(category)}</span>`:''}
+            ${storeCntTxt?`<span class="badge" title="公開口コミ数">${escapeHtml(storeCntTxt)}</span>`:''}
+            ${storeAvgTxt?`<span class="badge" title="平均評価">${escapeHtml(storeAvgTxt)}</span>`:''}
+            ${Number.isFinite(r.hourly_wage)?`<span class="badge" title="時給（投稿情報）">時給 ${Number(r.hourly_wage).toLocaleString('ja-JP')}円/時</span>`:''}
+          </div>
+          <div class="row" aria-label="評価内訳">
+            ${a!=null ? `<span class="chip"><span class="dot"></span>平均 <b>${a.toFixed(1)}</b></span>` : `<span class="chip"><span class="dot"></span>平均 <b>-</b></span>`}
+            ${Number.isFinite(payR)    ? `<span class="chip">賃金 <b>${payR.toFixed(1)}</b></span>` : ''}
+            ${Number.isFinite(humanR)  ? `<span class="chip">人間関係 <b>${humanR.toFixed(1)}</b></span>` : ''}
+            ${Number.isFinite(offR)    ? `<span class="chip">休暇 <b>${offR.toFixed(1)}</b></span>` : ''}
+            ${Number.isFinite(growthR) ? `<span class="chip">成長 <b>${growthR.toFixed(1)}</b></span>` : ''}
+          </div>
+          <div class="snippet">${escapeHtml((snippet.length>120?snippet.slice(0,120)+'…':snippet))}</div>
+        `;
+        latestEl.appendChild(aEl);
+      }
+    }
+
+    /* ===== 右サイド ===== */
+    async function loadSideLists(){
+      const catListEl = $('#catList'), prefListEl = $('#prefList');
+      try{
+        const { data: cats } = await sb.from('v_category_counts').select('*');
+        catListEl.innerHTML = (cats||[]).map(c=>{
+          const label = ({retail:'小売',food:'飲食',education:'塾・教育',logistics:'物流',other:'その他'}[c.category])||c.category;
+          return `<li><a href="./review.html?category=${encodeURIComponent(c.category)}">${escapeHtml(label)}（${c.cnt}）</a></li>`;
+        }).join('') || '<li class="muted">データなし</li>';
+      }catch{ catListEl.innerHTML='<li class="muted">読み込み失敗</li>'; }
+
+      try{
+        const { data: prefs } = await sb.from('v_pref_counts').select('*');
+        prefListEl.innerHTML = (prefs||[])
+          .sort((a,b)=>(a.prefecture_code||0)-(b.prefecture_code||0))
+          .map(p=>{
+            const name = PREFS[(p.prefecture_code||1)-1] || String(p.prefecture_code||'');
+            return `<li><a href="./review.html?pref=${encodeURIComponent(p.prefecture_code)}">${escapeHtml(name)}（${p.cnt}）</a></li>`;
+          }).join('') || '<li class="muted">データなし</li>';
+      }catch{ prefListEl.innerHTML='<li class="muted">読み込み失敗</li>'; }
+    }
+
+    /* ===== 地図 ===== */
+    const defaultCenter=[35.681236,139.767125]; // 東京駅
+    const map = L.map('leafletMap', { zoomControl:false, attributionControl:true }).setView(defaultCenter, 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, attribution:'&copy; OpenStreetMap contributors' }).addTo(map);
+    $('#zoomIn').addEventListener('click', ()=> map.zoomIn());
+    $('#zoomOut').addEventListener('click', ()=> map.zoomOut());
+
+    const autoReviewLayer  = L.layerGroup().addTo(map);  // 画面範囲の公開レビュー
+    const searchReviewLayer= L.layerGroup().addTo(map);  // テキスト検索のレビュー
+
+    // === 座標の妥当性: 0,0排除 + 日本域(24–46, 123–146) ===
+    function isValidJapanLatLng(lat, lon){
+      if(!Number.isFinite(lat) || !Number.isFinite(lon)) return false;
+      if(Math.abs(lat) < 1e-8 && Math.abs(lon) < 1e-8) return false; // 0,0
+      return lat >= 24 && lat <= 46 && lon >= 123 && lon <= 146;
+    }
+
+    // ====== 投稿ピン関連（自動・検索のみ表示） ======
+    const displayNameFromReview = (r)=> (r.place_name || r.store_name || '指定地点');
+    const addressFromReview = (r)=> (r.address || r.location || '');
+    function addReviewMarkers(layer, items){
+      layer.clearLayers();
+      const bounds=[];
+      (items||[]).forEach(r=>{
+        const lat=Number(r.latitude), lon=Number(r.longitude);
+        if(!isValidJapanLatLng(lat, lon)) return; // 0,0 & 日本域外は無視
+        const name=displayNameFromReview(r);
+        const addr=addressFromReview(r);
+        const mk=L.marker([lat,lon]).addTo(layer);
+        mk.bindPopup(`
+          <b>${escapeHtml(name)}</b><br>
+          <small>${escapeHtml(addr)}</small><br>
+          <div style="margin-top:6px">
+            <a href="./review_detail.html?id=${encodeURIComponent(r.id)}" class="btn" style="padding:6px 10px;border-radius:8px;text-decoration:none">レビューを見る</a>
+          </div>
+        `, {maxWidth:300});
+        bounds.push([lat,lon]);
+      });
+      return bounds;
+    }
+
+    async function loadReviewPinsInView(limit=200){
+      const b = map.getBounds();
+      try{
+        const { data } = await sb.from('reviews')
+          .select('id, latitude, longitude, place_name, address, store_name, published')
+          .eq('published', true)
+          .not('latitude','is','null').not('longitude','is','null')
+          .gte('latitude', b.getSouth()).lte('latitude', b.getNorth())
+          .gte('longitude', b.getWest()).lte('longitude', b.getEast())
+          .limit(limit);
+        addReviewMarkers(autoReviewLayer, data||[]);
+      }catch(_){}
+    }
+
+    // —— 部分一致検索（ilike） —— 
+    async function searchReviewsByText(q, limit=300){
+      const v=(q||'').trim();
+      if(!v){ searchReviewLayer.clearLayers(); return {count:0, bounds:[]}; }
+
+      const or = [
+        `store_name.ilike.%${v}%`,
+        `place_name.ilike.%${v}%`,
+        `address.ilike.%${v}%`,
+        `location.ilike.%${v}%`
+      ].join(',');
+
+      try{
+        const { data } = await sb.from('reviews')
+          .select('id, latitude, longitude, place_name, address, store_name, location, published')
+          .eq('published', true)
+          .not('latitude','is','null').not('longitude','is','null')
+          .or(or)
+          .order('created_at', { ascending:false })
+          .limit(limit);
+
+        const filtered = (data||[])
+          .filter(r => isValidJapanLatLng(Number(r.latitude), Number(r.longitude)));
+
+        const b = addReviewMarkers(searchReviewLayer, filtered);
+        return { count: filtered.length, bounds:b };
+      }catch(_){
+        searchReviewLayer.clearLayers();
+        return { count:0, bounds:[] };
+      }
+    }
+
+    let moveTimer=null;
+    function refreshPinsDebounced(){
+      clearTimeout(moveTimer);
+      moveTimer=setTimeout(()=>loadReviewPinsInView(), 300);
+    }
+    map.on('moveend', refreshPinsDebounced);
+    await loadReviewPinsInView();
+
+    // ===== 検索（投稿ピンのみ／部分一致） =====
+    let searchTimer=null;
+    async function doSearch(q){
+      const v=(q||'').trim();
+
+      if(!v){
+        searchReviewLayer.clearLayers();
+        toast('投稿ピンを表示中');
+        return;
+      }
+
+      const rev = await searchReviewsByText(v);
+      if(rev.bounds.length){ map.fitBounds(rev.bounds, { padding:[20,20] }); }
+      toast(`投稿 ${rev.count}件（部分一致）`);
+    }
+
+    $('#mapSearchBtn').addEventListener('click', ()=> doSearch($('#mapKw').value.trim()));
+    $('#mapKw').addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); doSearch($('#mapKw').value.trim()); }});
+    $('#mapKw').addEventListener('input', ()=>{ const v=$('#mapKw').value.trim(); clearTimeout(searchTimer); if(v===''){ searchTimer=setTimeout(()=>doSearch(''), 250); return;} searchTimer=setTimeout(()=>doSearch(v), 600); });
+
+    // ===== トップの簡易検索 =====
+    $('#kwSearchBtn').addEventListener('click', ()=>{ const q = ($('#kw').value||'').trim(); if(!q){ alert('キーワードを入力してください'); return; } location.href = `./review.html?q=${encodeURIComponent(q)}`; });
+    $('#postBtn').addEventListener('click', ()=> location.href='./form.html');
+
+    // ===== URLパラメータ（form.htmlからの戻り）を安全に適用 =====
+    async function applyRedirectParams(){
+      const sp=new URLSearchParams(location.search);
+      const q=(sp.get('q')||'').trim();
+
+      const latStr = sp.get('lat');
+      const lngStr = sp.get('lng');
+      const hasLatLng = latStr !== null && lngStr !== null && latStr !== '' && lngStr !== '';
+      let centered=false;
+
+      if(hasLatLng){
+        const lat = parseFloat(latStr);
+        const lng = parseFloat(lngStr);
+        if(Number.isFinite(lat) && Number.isFinite(lng) && isValidJapanLatLng(lat, lng)){
+          map.setView([lat,lng], 17);
+          await loadReviewPinsInView();
+          toast('投稿地点付近を表示しました');
+          centered=true;
+        }
+      }
+      if(q){
+        $('#mapKw').value = q;
+        await doSearch(q); // 部分一致検索で反映
+      }
+    }
+
+    await Promise.all([ loadLatestReviews(3), loadSideLists() ]);
+    await applyRedirectParams();
+  })();
+  </script>
+</body>
+</html>

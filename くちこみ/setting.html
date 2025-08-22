@@ -1,0 +1,508 @@
+<!-- setting.html（完全版｜ヘッダー=review.htmlと同一仕様｜モバイルの投稿一覧レイアウトFix） -->
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>マイページ（アカウント設定） | アルバイトの口コミサイト</title>
+  <link rel="icon" href="images/logo.png" />
+  <style>
+    :root{
+      --bg:#f5f7fb; --panel:#fff; --ink:#111827; --muted:#6b7280; --line:#e5e7eb;
+      --accent:#3b82f6; --ok:#10b981; --err:#ef4444; --maxw:1200px;
+      --radius:16px; --gap:24px; --inpad:14px; --cardpad:28px;
+    }
+    *{box-sizing:border-box;min-width:0}
+    html,body{height:100%}
+    body{
+      margin:0;background:var(--bg);color:var(--ink);
+      font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+      line-height:1.75;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;
+    }
+    a,button{transition:background .15s ease,border-color .15s ease,box-shadow .15s ease}
+    a:focus-visible,button:focus-visible{outline:2px solid #94a3b8;outline-offset:2px}
+
+    .btn{
+      appearance:none;border:1px solid var(--accent);background:var(--accent);color:#fff;
+      padding:12px 18px;border-radius:12px;cursor:pointer;font-weight:700;font-size:15px
+    }
+    .btn.secondary{background:#fff;color:var(--ink);border-color:var(--line)}
+    .btn:disabled{opacity:.6;cursor:not-allowed}
+    .btn.small{padding:8px 12px;font-size:13px;border-radius:10px; white-space:nowrap;}
+
+    input,textarea,select{
+      width:100%;padding:14px 16px;border-radius:12px;border:1px solid var(--line);
+      background:#fff;color:var(--ink);font-size:16px;outline:none
+    }
+    input::placeholder{color:var(--muted)}
+    input:focus,textarea:focus{border-color:#cbd5e1;box-shadow:0 0 0 6px rgba(17,24,39,.06)}
+    label{display:block;margin-top:14px;font-weight:700}
+    .note{font-size:13px;margin-top:8px}
+    .ok{color:var(--ok)} .err{color:var(--err)} .muted{color:var(--muted)}
+    .pill{display:inline-block;padding:4px 10px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--muted)}
+    .tag{display:inline-block;padding:4px 10px;background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3;border-radius:999px;font-size:12px}
+
+    /* ===== ヘッダー（review.htmlと同一仕様） ===== */
+    header{position:sticky;top:0;z-index:10;background:var(--panel);border-bottom:1px solid var(--line)}
+    .header-inner{
+      max-width:var(--maxw);margin:0 auto;padding:14px 16px;
+      display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;position:relative;
+    }
+    .brand{
+      padding:10px 16px;border:2px solid var(--ink);border-radius:999px;font-weight:700;letter-spacing:.02em;
+      font-size:clamp(14px,1.4vw + 10px,18px);
+    }
+    nav#siteNav{margin-left:auto;display:flex;gap:12px;font-size:14px;flex-wrap:wrap;align-items:center}
+    nav#siteNav a{color:var(--ink);text-decoration:none;padding:6px 10px;border-radius:8px}
+    nav#siteNav a:hover{background:#f4f4f5}
+    nav#siteNav .btn{padding:8px 12px}
+    .only-mobile{display:none;}
+
+    .menu-btn{
+      display:none;appearance:none;border:1px solid var(--line);background:#fff;color:var(--ink);
+      border-radius:10px;width:44px;height:40px;cursor:pointer;
+      align-items:center;justify-content:center;flex-direction:column;gap:6px;
+    }
+    .menu-btn .bar{
+      width:22px;height:2px;background:var(--ink);display:block;border-radius:1px;
+      transition:transform .2s ease,opacity .2s ease;
+    }
+    .menu-btn[aria-expanded="true"] .bar:nth-child(1){transform:translateY(8px) rotate(45deg)}
+    .menu-btn[aria-expanded="true"] .bar:nth-child(2){opacity:0}
+    .menu-btn[aria-expanded="true"] .bar:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
+
+    @media (max-width:980px){
+      .menu-btn{display:inline-flex}
+      .brand{order:1}
+      .menu-btn{order:2;margin-left:auto}
+      nav#siteNav{
+        order:3;position:absolute;top:100%;left:0;right:0;
+        background:var(--panel);border-bottom:1px solid var(--line);
+        display:grid;grid-auto-rows:min-content;gap:6px;
+        padding:0 16px;max-height:0;overflow:hidden;transition:max-height .25s ease;
+        margin-left:0;
+      }
+      nav#siteNav.open{padding:8px 16px 12px;max-height:calc(100vh - 60px)}
+      nav#siteNav a,nav#siteNav .btn{display:block;width:100%;text-align:left}
+      nav#siteNav .btn.secondary{text-align:center}
+      nav#siteNav .only-mobile{display:block;}
+    }
+
+    /* ===== レイアウト ===== */
+    .wrap{
+      max-width:var(--maxw); margin:28px auto; padding:0 20px;
+      display:grid; gap:28px; grid-template-columns:minmax(0,1fr) 360px;
+    }
+    @media (max-width:1000px){ .wrap{grid-template-columns:1fr} }
+
+    .card{
+      background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:20px;
+      padding:var(--cardpad);box-shadow:0 12px 36px rgba(0,0,0,.08)
+    }
+    h1{margin:0 0 8px;font-size:clamp(22px,2.4vw,28px)}
+    h2{margin:0 0 10px;font-size:19px}
+    .row{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+    @media (max-width:860px){ .row{grid-template-columns:1fr} }
+
+    /* ===== テーブル ===== */
+    .table-wrap{ /* ← スマホで崩さず横スクロール */
+      width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch;
+    }
+    table{width:100%;border-collapse:separate;border-spacing:0}
+    th,td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+    th{font-size:13px;color:var(--muted);font-weight:700}
+    .actions{display:flex;gap:10px; align-items:center; flex-wrap:nowrap;} /* ボタン縦落ち防止 */
+    .empty{padding:18px;border:1px dashed #cfd4dc;border-radius:12px;background:#fcfcfd;color:var(--muted)}
+
+    /* 列の幅と折返しを最適化 */
+    #tbl-my{ min-width:640px; } /* スマホでも形が崩れない基準幅 */
+    #tbl-my th:nth-child(2),
+    #tbl-my td:nth-child(2),
+    #tbl-my th:nth-child(3),
+    #tbl-my td:nth-child(3),
+    #tbl-my th:nth-child(4),
+    #tbl-my td:nth-child(4){ white-space:nowrap; }
+
+    /* モバイル時はタイトルだけ省略表示（クリックで詳細へ行けるのでOK） */
+    @media (max-width:700px){
+      #tbl-my td:first-child a{
+        display:inline-block; max-width:22em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+      }
+      .btn.small{ padding:7px 10px; font-size:12px; }
+      th,td{ padding:10px 8px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ===== ヘッダー（review.htmlと一致） ===== -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">バイトの口コミ～</div>
+
+      <!-- ハンバーガー -->
+      <button id="menuToggle" class="menu-btn" type="button"
+        aria-expanded="false" aria-controls="siteNav" aria-label="メニュー">
+        <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+      </button>
+
+      <!-- ナビ -->
+      <nav id="siteNav">
+        <a href="./index.html">ホーム</a>
+        <a href="./review.html">口コミ一覧</a>
+        <a href="./about.html">サイトについて</a>
+        <a href="./terms.html">利用規約</a>
+        <a href="./privacy.html">プライバシーポリシー</a>
+        <a href="./mailform.html">お問い合わせ</a>
+        <a href="./form.html" class="account">投稿</a>
+
+        <!-- review.html と同じく“モバイル時のみ表示”。このページなので aria-current を付与 -->
+        <a href="./setting.html" id="settingsLink" class="only-mobile" aria-current="page">アカウント設定</a>
+
+        <a href="./account.html" id="accountLink" class="account">アカウント作成</a>
+        <span id="user-chip" style="display:none;padding:6px 10px;border:1px solid var(--line);border-radius:999px;font-size:14px"></span>
+        <button id="logoutBtn" class="btn secondary" type="button" style="display:none">ログアウト</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===== メイン ===== -->
+  <main class="wrap">
+    <div>
+      <div class="card">
+        <h1>アカウント設定</h1>
+        <div class="muted" id="welcomeLine">読み込み中…</div>
+      </div>
+
+      <div class="card" id="profileCard">
+        <h2>プロフィール</h2>
+
+        <!-- ニックネームとメール参照のみ -->
+        <label>ニックネーム <input id="pf-nick" type="text" placeholder="表示名"></label>
+        <label>現在のログインメール（参照のみ） <input id="pf-email-readonly" type="email" disabled></label>
+
+        <div style="margin-top:14px;display:flex;gap:12px;flex-wrap:wrap;">
+          <button class="btn" id="pf-save">保存</button>
+          <div class="note" id="pf-msg"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>パスワード変更</h2>
+        <div class="row">
+          <label>新しいパスワード <input id="pw-new" type="password" minlength="8" placeholder="8文字以上"></label>
+          <label>新しいパスワード（確認） <input id="pw-new2" type="password" minlength="8" placeholder="同じものを再入力"></label>
+        </div>
+        <div style="margin-top:14px;display:flex;gap:12px;flex-wrap:wrap;">
+          <button class="btn" id="pw-save">パスワードを変更</button>
+          <div class="note" id="pw-msg"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>自分の投稿一覧</h2>
+        <div class="muted">直近の投稿から最大50件を表示。削除は<strong>ソフト削除</strong>（非表示化）です。</div>
+        <div id="my-posts" style="margin-top:8px"></div>
+        <div style="margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+          <button class="btn secondary" id="reload">再読み込み</button>
+          <button class="btn secondary" id="loadMore" style="display:none;">さらに読み込む</button>
+          <div class="note" id="posts-msg"></div>
+        </div>
+      </div>
+    </div>
+
+    <aside>
+      <div class="card">
+        <h2>ヘルプ</h2>
+        <ul style="margin:8px 0 0;padding-left:20px;line-height:1.9;">
+          <li style="margin-bottom: 10px;"><span class="tag">プロフィール</span> はサイト内の表示名に使われます。</li>
+          <li style="margin-bottom: 10px;"><span class="tag">パスワード</span> はログイン用のものを変更します（メールはこのページでは変更しません）。</li>
+          <li style="margin-bottom: 10px;"><span class="tag">投稿の削除</span> は取り消し可能です（運営連絡/管理UIで復元）。</li>
+        </ul>
+      </div>
+    </aside>
+  </main>
+
+  <footer style="text-align:center;color:var(--muted);font-size:12px;margin:36px 0;">© 2025 バイトの口コミ（試作）</footer>
+
+  <!-- Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" crossorigin="anonymous"></script>
+  <script>
+  (async () => {
+    // ===== Supabase =====
+    const SUPABASE_URL = "https://cpxnvednnwuovkzzyvmh.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNweG52ZWRubnd1b3Zrenp5dm1oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTE1MzQ5MTksImV4cCI6MjA2NzExMDkxOX0.0-L8ggHVxQtMzEREMOqf7BOTRP2oBIJJtjE2tmnwmdk";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth:{ persistSession:true, autoRefreshToken:true, detectSessionInUrl:false }
+    });
+    const PROJECT_REF = (new URL(SUPABASE_URL).host.split(".")[0]) || "cpxnvednnwuovkzzyvmh";
+
+    // ===== ヘッダーのログイン表示（review.htmlと同じ） =====
+    const userChip     = document.getElementById('user-chip');
+    const logoutBtn    = document.getElementById('logoutBtn');
+    const accountLink  = document.getElementById('accountLink');
+    const settingsLink = document.getElementById('settingsLink'); // モバイル専用
+
+    function setLoggedOutUI(){
+      if(userChip) userChip.style.display='none';
+      if(logoutBtn) logoutBtn.style.display='none';
+      if(accountLink) accountLink.style.display='';
+      if(settingsLink) settingsLink.style.display='none';
+    }
+    function setLoggedInUI(name){
+      if(userChip){ userChip.textContent = name ? `${name} 様（ログイン中）` : 'ログイン中'; userChip.style.display='inline-flex'; }
+      if(logoutBtn) logoutBtn.style.display='inline-flex';
+      if(accountLink) accountLink.style.display='none';
+      if(settingsLink) settingsLink.style.display='';
+    }
+    const displayNameFrom = (user, profile) => {
+      const emailLocal = (user?.email || '').split('@')[0];
+      return (profile?.nickname || profile?.name || emailLocal || 'ゲスト');
+    };
+
+    // ハンバーガー
+    const menuBtn  = document.getElementById('menuToggle');
+    const siteNav  = document.getElementById('siteNav');
+    function closeMenu(){
+      if(!siteNav) return;
+      siteNav.classList.remove('open');
+      if(menuBtn) menuBtn.setAttribute('aria-expanded','false');
+    }
+    function toggleMenu(){
+      if(!siteNav) return;
+      const willOpen = !siteNav.classList.contains('open');
+      siteNav.classList.toggle('open', willOpen);
+      if(menuBtn) menuBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    }
+    menuBtn?.addEventListener('click',(e)=>{ e.stopPropagation(); toggleMenu(); });
+    document.addEventListener('click',(e)=>{ if(!siteNav || !siteNav.classList.contains('open')) return; const inMenu=siteNav.contains(e.target)||menuBtn?.contains(e.target); if(!inMenu) closeMenu(); });
+    document.addEventListener('keydown',(e)=>{ if(e.key==='Escape') closeMenu(); });
+    window.addEventListener('resize',()=>{ if(window.matchMedia('(min-width: 981px)').matches) closeMenu(); });
+    siteNav?.addEventListener('click',(e)=>{ const t=e.target; if(t && (t.closest('a')||t.closest('button'))) closeMenu(); });
+
+    // ===== セッション必須（未ログインはリダイレクト） =====
+    const { data:{ session } } = await sb.auth.getSession();
+    if(!session){
+      setLoggedOutUI();
+      alert('ログインが必要です。アカウント作成/ログインへ移動します。');
+      location.href='./account.html';
+      return;
+    }
+    const user = session.user;
+
+    // プロフィール読込 → ヘッダー反映
+    let profRow = null;
+    try{
+      const { data:row } = await sb.from('profiles').select('nickname,name,email').eq('id', user.id).maybeSingle();
+      profRow = row || null;
+    }catch(_){}
+    setLoggedInUI(displayNameFrom(user, profRow));
+
+    // ===== ログアウト（即時UI＋ストレージ掃除） =====
+    function purgeAuthStorage(){
+      try{
+        const prefixes=[`sb-${PROJECT_REF}-auth-token`,`sb-${PROJECT_REF}-auth-token.`];
+        [localStorage,sessionStorage].forEach(s=>{
+          if(!s) return;
+          for(let i=s.length-1;i>=0;i--){ const k=s.key(i); if(k && prefixes.some(p=>k.startsWith(p))) s.removeItem(k); }
+          s.removeItem('supabase.auth.token');
+        });
+        document.cookie='sb-access-token=; Max-Age=0; path=/';
+        document.cookie='sb-refresh-token=; Max-Age=0; path=/';
+      }catch(_){}
+    }
+    let isManualLogout = false;
+    logoutBtn?.addEventListener('click', async ()=>{
+      if(logoutBtn.dataset.busy==='1') return;
+      logoutBtn.dataset.busy='1';
+      const old=logoutBtn.textContent; logoutBtn.textContent='ログアウト中…'; logoutBtn.disabled=true;
+      try{
+        isManualLogout = true;
+        setLoggedOutUI();
+        try{ await Promise.race([sb.auth.signOut({scope:'local'}), new Promise(r=>setTimeout(r,500))]); }catch(_){}
+        purgeAuthStorage();
+        (async()=>{ try{ await sb.auth.signOut({scope:'global'});}catch(_){}})();
+        location.href='./index.html';
+      }finally{
+        logoutBtn.textContent=old; logoutBtn.disabled=false; logoutBtn.dataset.busy='0';
+      }
+    });
+
+    // ===== 要素参照 =====
+    const welcomeLine = document.getElementById('welcomeLine');
+    const pfNick = document.getElementById('pf-nick');
+    const pfEmailReadonly = document.getElementById('pf-email-readonly');
+    const pfSave = document.getElementById('pf-save');
+    const pfMsg  = document.getElementById('pf-msg');
+
+    const pwNew  = document.getElementById('pw-new');
+    const pwNew2 = document.getElementById('pw-new2');
+    const pwSave = document.getElementById('pw-save');
+    const pwMsg  = document.getElementById('pw-msg');
+
+    const myPosts = document.getElementById('my-posts');
+    const postsMsg = document.getElementById('posts-msg');
+    const btnReload = document.getElementById('reload');
+    const btnMore   = document.getElementById('loadMore');
+
+    // ===== Profile load =====
+    async function fetchProfile(){
+      let prof = null;
+      try{
+        const { data, error } = await sb.from('profiles')
+          .select('nickname,email')
+          .eq('id', user.id).maybeSingle();
+        if(error) throw error;
+        prof = data || null;
+      }catch(e){ console.warn('fetchProfile:', e?.message||e); }
+      const name = displayNameFrom(user, prof);
+      setLoggedInUI(name);
+      pfEmailReadonly.value = user.email || '';
+      pfNick.value = prof?.nickname || '';
+      welcomeLine.textContent = `ようこそ、${name} さん`;
+    }
+    await fetchProfile();
+
+    // ===== Profile save =====
+    pfSave.addEventListener('click', async ()=>{
+      pfMsg.textContent=''; pfMsg.className='note muted'; pfSave.disabled=true;
+      try{
+        const payload = { id:user.id, nickname:(pfNick.value.trim() || null), email:user.email ?? null };
+        const { error } = await sb.from('profiles').upsert(payload).select('id').single();
+        if(error) throw error;
+        pfMsg.textContent='プロフィールを保存しました。'; pfMsg.className='note ok';
+        await fetchProfile();
+      }catch(e){ pfMsg.textContent = e?.message || '保存に失敗しました'; pfMsg.className='note err'; }
+      finally{ pfSave.disabled=false; }
+    });
+
+    // ===== Password change =====
+    pwSave.addEventListener('click', async ()=>{
+      pwMsg.textContent=''; pwMsg.className='note muted';
+      const a=pwNew.value, b=pwNew2.value;
+      if(!a || a.length<8){ pwMsg.textContent='パスワードは8文字以上で入力してください'; pwMsg.className='note err'; return; }
+      if(a!==b){ pwMsg.textContent='確認用と一致しません'; pwMsg.className='note err'; return; }
+      pwSave.disabled=true;
+      try{
+        const { error } = await sb.auth.updateUser({ password:a });
+        if(error) throw error;
+        pwMsg.textContent='パスワードを変更しました。'; pwMsg.className='note ok';
+        pwNew.value=''; pwNew2.value='';
+      }catch(e){ pwMsg.textContent = e?.message || 'パスワード変更に失敗しました'; pwMsg.className='note err'; }
+      finally{ pwSave.disabled=false; }
+    });
+
+    // ===== My posts =====
+    let pageFrom = 0;
+    const pageSize = 20;
+    const titleFrom = (r)=> (r?.title ?? r?.store_name ?? r?.shop_name ?? r?.company ?? r?.company_name ?? '(タイトル未設定)');
+    const fmt = (d)=>{ if(!d) return ''; const dt=new Date(d); const y=dt.getFullYear(), m=String(dt.getMonth()+1).padStart(2,'0'), dd=String(dt.getDate()).padStart(2,'0'); const hh=String(dt.getHours()).padStart(2,'0'), mm=String(dt.getMinutes()).padStart(2,'0'); return `${y}-${m}-${dd} ${hh}:${mm}`; };
+
+    function ensureTable(){
+      if(!document.getElementById('tbl-my')){
+        // ← 横スクロール用のラッパーを追加（機能はそのまま）
+        myPosts.innerHTML = `
+          <div class="table-wrap">
+            <table id="tbl-my">
+              <thead><tr><th>タイトル</th><th>作成日時</th><th>状態</th><th>操作</th></tr></thead>
+              <tbody id="tbody-my"></tbody>
+            </table>
+          </div>`;
+      }
+    }
+    function renderRows(rows){
+      if(!rows || !rows.length) return '';
+      return rows.map(r=>{
+        const url = `./review_detail.html?id=${encodeURIComponent(r.id)}`;
+        const status = (r.published===false ? '<span class="pill">非公開</span>' : '');
+        return `
+          <tr data-id="${r.id}">
+            <td><a href="${url}">${titleFrom(r)}</a></td>
+            <td>${fmt(r.created_at)}</td>
+            <td>${status}</td>
+            <td class="actions">
+              <a class="btn small secondary" href="${url}">開く</a>
+              <button class="btn small" data-action="del" data-id="${r.id}">削除</button>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+    async function loadMine({ append=false } = {}){
+      postsMsg.textContent=''; postsMsg.className='note muted';
+      const to = pageFrom + pageSize - 1;
+      try{
+        let q = sb.from('reviews').select('*', { count:'exact' })
+                 .eq('user_id', user.id)
+                 .or('is_deleted.is.null,is_deleted.eq.false');
+        const { data, error, count } = await q.order('created_at', { ascending:false }).range(pageFrom, to);
+        if(error) throw error;
+
+        if(!data || data.length===0){
+          if(!append){ myPosts.innerHTML = `<div class="empty">まだ投稿がありません。</div>`; }
+          btnMore.style.display = 'none';
+          return;
+        }
+        ensureTable();
+        const tbody = document.getElementById('tbody-my');
+        const html = renderRows(data);
+        if(append) tbody.insertAdjacentHTML('beforeend', html); else tbody.innerHTML = html;
+
+        const more = (to + 1) < (count || 0);
+        btnMore.style.display = more ? '' : 'none';
+      }catch(e){
+        postsMsg.textContent = e?.message || '投稿の取得に失敗しました';
+        postsMsg.className = 'note err';
+      }
+    }
+    await loadMine();
+
+    // 再読み込み・ページング
+    document.getElementById('reload').addEventListener('click', async ()=>{
+      postsMsg.textContent = '再読み込み中…'; postsMsg.className = 'note muted';
+      const t = btnReload.textContent; btnReload.textContent='再読み込み中…'; btnReload.disabled=true;
+      try{ pageFrom=0; myPosts.innerHTML=''; await loadMine({append:false}); postsMsg.textContent='最新の状態に更新しました。'; postsMsg.className='note ok'; }
+      catch(e){ postsMsg.textContent = e?.message || '再読み込みに失敗しました'; postsMsg.className='note err'; }
+      finally{ btnReload.textContent=t; btnReload.disabled=false; }
+    });
+    document.getElementById('loadMore').addEventListener('click', async ()=>{ pageFrom += pageSize; await loadMine({append:true}); });
+
+    // ソフト削除
+    myPosts.addEventListener('click', async (ev)=>{
+      const btn = ev.target.closest('button[data-action="del"]');
+      if(!btn) return; const id = btn.dataset.id; if(!id) return;
+      if(!confirm('この投稿を非表示（ソフト削除）にします。よろしいですか？')) return;
+      btn.disabled=true; const old=btn.textContent; btn.textContent='削除中…';
+      try{
+        const { error } = await sb.from('reviews').update({ is_deleted:true, published:false, deleted_at:new Date().toISOString() })
+          .eq('id', id).eq('user_id', user.id);
+        if(error) throw error;
+
+        const tr = myPosts.querySelector(`tr[data-id="${id}"]`);
+        if(tr){
+          tr.remove();
+          const any = document.querySelector('#tbody-my tr');
+          if(!any){
+            myPosts.innerHTML = `<div class="empty">まだ投稿がありません。</div>`;
+            btnMore.style.display = 'none';
+          }
+        }
+        postsMsg.textContent='削除しました（非表示化）。'; postsMsg.className='note ok';
+      }catch(e){
+        postsMsg.textContent = e?.message || '削除に失敗しました'; postsMsg.className='note err';
+      }finally{
+        btn.textContent=old; btn.disabled=false;
+      }
+    });
+
+    // ===== セッション変化：未ログインになったら（手動ログアウト以外のときだけ）退避 =====
+    sb.auth.onAuthStateChange(async (_ev, sess)=>{
+      if(!sess){
+        if(!isManualLogout){
+          location.href='./account.html';
+        }
+      }
+    });
+  })();
+  </script>
+</body>
+</html>
+
